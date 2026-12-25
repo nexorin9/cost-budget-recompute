@@ -1,0 +1,56 @@
+成本预算复算系统 (cost-budget-recompute)
+Copyright (c) 2026 The cost-budget-recompute contributors
+
+This product is licensed under the Apache License, Version 2.0.
+You may obtain a copy of the License at:
+
+    http://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing, software distributed
+under the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR
+CONDITIONS OF ANY KIND. See the License for the specific language governing
+permissions and limitations.
+
+---------------------------------------------------------------------------
+归属与改动声明（按 Apache-2.0 §4 义务）
+---------------------------------------------------------------------------
+
+本项目为 github-seed 适配（adapt）产物：把某参考开源实现的「常驻部署 / 运行期
+开关热更新 / 投递目录监听」等机制，与医院成本预算复算领域规则融合，形成本产品
+的端到端主路径。按本项目发布约定，面向发布的文档（README / README_EN / 界面）
+不重现上游仓库名；此处仅作许可归属说明。
+
+相对参考实现的主要改动（substantial changes）：
+  - 领域规则引擎：14 类费用受控词表（医保办发〔2021〕34 号 §1 医疗收费信息分区）、
+    偏差点名双阈值（差异率 ≥5% 且绝对额 ≥1000 元）、口径不可比/未匹配不猜不合并。
+  - 证据句柄 ccr:<hash>：明细行级原文库 + 双向映射，审计可离线核回原始行。
+  - cost-inbox/ 投递目录批处理守护（notify 实时 + 定时兜底扫描 + 内容 hash 去重）。
+  - 出站提交客户端：幂等键（sha256 批次+内容指纹）+ 九态响应语义 + 分片重投。
+  - SQLite 审计台账（批次/结论/句柄映射/原文行/调用审计/回执/勾选/配置变更 8 表）。
+  - Tauri v2 桌面常驻外壳（系统托盘 + 待复核角标 + 四区主屏）。
+  - 模型网关（OpenAI 兼容）：数字闸门（引用即核对）+ 不可达降级确定性模板。
+  详见 spec.md / plan.md / README.md「架构与数据流」。
+
+---------------------------------------------------------------------------
+第三方依赖（各自许可，通常为 MIT 或 Apache-2.0）
+---------------------------------------------------------------------------
+
+Rust crates:
+  tauri / tauri-build / tauri-macros（MIT OR Apache-2.0）
+  reqwest（MIT OR Apache-2.0，rustls-tls，不依赖系统 OpenSSL）
+  rusqlite（MIT；"bundled" 特性内含 SQLite——SQLite 为公有领域）
+  notify（MIT OR Apache-2.0）
+  zip（MIT OR Apache-2.0）
+  blake3（CC0-1.0 OR Apache-2.0）
+  rust_decimal（MIT OR Apache-2.0）
+  serde / serde_json（MIT OR Apache-2.0）
+  thiserror（MIT OR Apache-2.0）
+  csv（MIT OR Apache-2.0）
+  sha2 / hex（MIT OR Apache-2.0 / CC0-1.0）
+
+Python（运维脚本与测试工具）:
+  click（BSD-3-Clause）、openpyxl（MIT）、xlsxwriter（BSD-0Clause）、
+  pandas（BSD-3-Clause）、Pillow（HPND，MIT-style）
+
+各依赖的完整许可文本随对应 crate / 包分发；本产品整体以 Apache-2.0 发布
+（见 LICENSE）。

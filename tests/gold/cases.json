@@ -1,0 +1,1009 @@
+{
+  "_meta": {
+    "名称": "cost-budget-recompute 金标准夹具（task id 3）",
+    "判定位": "一个 (cost_center, cost_item, period) 单元格应否被点名为偏差候选。NAMED=应点名；NOT_NAMED=可判定但不应点名；UNDECIDABLE=数据或口径不足以判定。",
+    "domain_root": "仓库根 C:\\Agent-CFRS4（domain 资产层真实位置；round 目录下 domain/ 为空占位，勿用）",
+    "basis.file 写法": "相对仓库根、以 domain/ 开头的路径，如 domain/dictionaries/医保结算清单字段规范.md；自检脚本从脚本位置向上找到含 domain/ 的仓库根后解析。",
+    "依据文件": [
+      {
+        "file": "domain/dictionaries/医保结算清单字段规范.md",
+        "doc_no": "医保办发〔2021〕34号",
+        "article": "§1 数据指标分区·医疗收费信息（14 类费用词表）；§3 填报硬规则",
+        "说明": "R7 词表与正交性依据。该 md 文件头未载文号，文号以 domain/corpus/INDEX.md（settlement_list_34 行）与 domain/corpus/settlement/settlement_list_34_医疗保障基金结算清单及填写规范修订版.meta.json 为据。"
+      },
+      {
+        "file": "domain/corpus/regulation/hosp_fixed_mgmt_no2_医疗机构医疗保障定点管理暂行办法医保局2号令.txt",
+        "doc_no": "国家医疗保障局令第2号",
+        "article": "第十六条 / 第二十一条 / 第二十二条 / 第二十八条 / 第二十九条",
+        "说明": "预算指标按协议执行、结算明细报送并对真实性负责、配合费用审核、内控与岗位责任。"
+      },
+      {
+        "file": "domain/corpus/grouper/case_payment_mgmt_2025_医疗保障按病种付费管理暂行办法.txt",
+        "doc_no": "医保发〔2025〕18号",
+        "article": "第四条 / 第六条 / 第二十六条 / 第二十九条 / 第三十六条",
+        "说明": "以收定支收支平衡略有结余、严格收支预算执行且调整按程序、基金预付、结余资金作业务性收入、全量数据全面准确及时。"
+      },
+      {
+        "file": "domain/corpus/regulation/regulation_735_医疗保障基金使用监督管理条例.txt",
+        "doc_no": "国务院令第735号",
+        "article": "第十六条",
+        "说明": "费用明细等资料按规定保管、数据全面准确传送、可回查。"
+      }
+    ],
+    "阈值口径": "点名双阈值 = 差异率绝对值 ≥5% 且绝对差异额 ≥1000 元，与产品 crates/costreview-core/src/slice.rs 的 var_rate_threshold()/var_amount_threshold() 一致。阈值数值本身是产品内控口径（domain 条款未载数字），domain 条款提供『合理范围/内部控制/严格预算执行』的监管依据。",
+    "负样本四类（negative_category 取值）": {
+      "undecidable_field": "应判不出：字段缺失（缺 cost_element / cost_center / cost_item / period / amount）、金额非数、收费项目落在 14 类费用之外、预算行缺失、预算基数为 0",
+      "false_deviation_intercept": "应判错拦截：跨口径合并造成的假偏差（NOT_NAMED）；预算版本不可比却直比、结余与业务收入混列（UNDECIDABLE，按语义）",
+      "semantic_undecidable": "语义型应判不出：科目名近义不同义（如『卫生材料』与『低值耗材』），不得互推比较",
+      "normal_fluctuation": "正常波动不应点名：双阈值未同时满足，只记录不点名（NOT_NAMED）"
+    },
+    "input 约定": "input.detail 为单行对象或数组（合并格场景）；input.budget 为对象、数组（同一四元组多版本并存）或 null（无预算行）。字段缺失以键不出现表达；金额非数以字符串（如 N/A）表达；input.scenario 为一句话场景。成本中心编码 CC-xxxx、分摊规则 AR-xx、预算版本 BV-xxxx 均为脱敏占位符，非真实标识。",
+    "标注纪律": "样例来自脱敏真实形态的成本分摊明细/预算表导出改写，财务科成本核算岗主标、财务主管复核仲裁；禁止由规则生成器自产样例充当金标准（生成数据只进 tests/stress/ 压力集，不参与通过判定）。争议条目 disputed=true 进待确认清单，不硬凑标签。",
+    "统计": {
+      "总例数": 68,
+      "正例（NAMED）": 32,
+      "负例": 36,
+      "负样本占比": "52.9%",
+      "四类负样本分布": {
+        "undecidable_field": 9,
+        "false_deviation_intercept": 9,
+        "semantic_undecidable": 8,
+        "normal_fluctuation": 10
+      },
+      "disputed 计数": 6
+    }
+  },
+  "cases": [
+    {
+      "case_id": "gold-pos-001",
+      "input": {
+        "detail": {"cost_center": "CC-1001", "cost_center_name": "心血管内科", "cost_item": "床位费", "cost_element": "固定成本", "period": "2026-03", "amount": 158000.00, "allocation_rule_id": "AR-01", "source_ref": "masked_cost_detail_2026-03.csv", "source_line_no": 12},
+        "budget": {"cost_center": "CC-1001", "cost_item": "床位费", "cost_element": "固定成本", "period": "2026-03", "budget_amount": 120000.00, "budget_version": "BV-2026-V1"},
+        "scenario": "单行明细与同四元组预算行同口径比对，超预算 38000 元（+31.67%），双阈值均过，证据句柄可回查至明细行"
+      },
+      "expected_verdict": "NAMED",
+      "expected_basis": {"file": "domain/corpus/regulation/hosp_fixed_mgmt_no2_医疗机构医疗保障定点管理暂行办法医保局2号令.txt", "doc_no": "国家医疗保障局令第2号", "article": "第二十一条", "quote": "定点医疗机构应按要求及时向统筹地区经办机构报送医疗保障基金结算清单等信息，包括疾病诊断及手术操作，药品、医用耗材、医疗服务项目费用结算明细，医师、护士等信息，并对其真实性负责。"},
+      "is_negative": false,
+      "annotator": "财务科成本核算岗（主标）",
+      "source_ref": "某三甲医院成本分摊明细导出脱敏样例第 12 行改写"
+    },
+    {
+      "case_id": "gold-pos-002",
+      "input": {
+        "detail": {"cost_center": "CC-1002", "cost_center_name": "肿瘤科", "cost_item": "西药费", "cost_element": "变动成本", "period": "2026-03", "amount": 245600.50, "allocation_rule_id": "AR-01", "source_ref": "masked_cost_detail_2026-03.csv", "source_line_no": 18},
+        "budget": {"cost_center": "CC-1002", "cost_item": "西药费", "cost_element": "变动成本", "period": "2026-03", "budget_amount": 200000.00, "budget_version": "BV-2026-V1"},
+        "scenario": "药品类成本超预算 45600.50 元（+22.80%），四元组与预算行严格对位，应点名"
+      },
+      "expected_verdict": "NAMED",
+      "expected_basis": {"file": "domain/corpus/regulation/regulation_735_医疗保障基金使用监督管理条例.txt", "doc_no": "国务院令第735号", "article": "第十六条", "quote": "定点医药机构应当按照规定保管财务账目、会计凭证、处方、病历、治疗检查记录、费用明细、药品和医用耗材出入库记录等资料，及时通过医疗保障信息系统全面准确传送医疗保障基金使用有关数据，向医疗保障行政部门报告医疗保障基金使用监督管理所需信息，向社会公开医药费用、费用结构等信息，接受社会监督。"},
+      "is_negative": false,
+      "annotator": "财务科成本核算岗（主标）",
+      "source_ref": "某三甲医院成本分摊明细导出脱敏样例第 18 行改写"
+    },
+    {
+      "case_id": "gold-pos-003",
+      "input": {
+        "detail": {"cost_center": "CC-1003", "cost_center_name": "急诊科", "cost_item": "治疗费", "cost_element": "变动成本", "period": "2026-02", "amount": 96500.00, "allocation_rule_id": "AR-02", "source_ref": "masked_cost_detail_2026-02.csv", "source_line_no": 7},
+        "budget": {"cost_center": "CC-1003", "cost_item": "治疗费", "cost_element": "变动成本", "period": "2026-02", "budget_amount": 120000.00, "budget_version": "BV-2026-V1"},
+        "scenario": "低于预算 23500 元（-19.58%），负向偏差同样过双阈值，应点名（异常结余也是候选）"
+      },
+      "expected_verdict": "NAMED",
+      "expected_basis": {"file": "domain/corpus/grouper/case_payment_mgmt_2025_医疗保障按病种付费管理暂行办法.txt", "doc_no": "医保发〔2025〕18号", "article": "第六条", "quote": "统筹地区医保部门要严格收支预算执行。特殊情况需调整按病种付费总额的，可根据基金实际收入、就医人数变化、待遇政策调整、重大公共卫生事件等因素，按规定程序执行，要确保医保基金使用效益，维护医疗机构和参保人员合法权益。"},
+      "is_negative": false,
+      "annotator": "财务科成本核算岗（主标）",
+      "source_ref": "某三甲医院成本分摊明细导出脱敏样例第 7 行改写"
+    },
+    {
+      "case_id": "gold-pos-004",
+      "input": {
+        "detail": {"cost_center": "CC-1004", "cost_center_name": "普外科", "cost_item": "手术费", "cost_element": "变动成本", "period": "2026-03", "amount": 388000.00, "allocation_rule_id": "AR-03", "source_ref": "masked_cost_detail_2026-03.csv", "source_line_no": 22},
+        "budget": {"cost_center": "CC-1004", "cost_item": "手术费", "cost_element": "变动成本", "period": "2026-03", "budget_amount": 350000.00, "budget_version": "BV-2026-V1"},
+        "scenario": "手术费超预算 38000 元（+10.86%），基数大、绝对额高，应点名"
+      },
+      "expected_verdict": "NAMED",
+      "expected_basis": {"file": "domain/corpus/regulation/hosp_fixed_mgmt_no2_医疗机构医疗保障定点管理暂行办法医保局2号令.txt", "doc_no": "国家医疗保障局令第2号", "article": "第十六条", "quote": "定点医疗机构应当制定相应的内部管理措施，严格掌握出入院指征。按照协议执行医保总额预算指标，执行按项目、按病种、按疾病诊断相关分组、按床日、按人头等支付方式。不得以医保支付政策为由拒收患者。"},
+      "is_negative": false,
+      "annotator": "财务科成本核算岗（主标）",
+      "source_ref": "某三甲医院成本分摊明细导出脱敏样例第 22 行改写"
+    },
+    {
+      "case_id": "gold-pos-005",
+      "input": {
+        "detail": {"cost_center": "CC-1005", "cost_center_name": "骨科", "cost_item": "卫生材料", "cost_element": "变动成本", "period": "2026-03", "amount": 176400.00, "allocation_rule_id": "AR-03", "source_ref": "masked_cost_detail_2026-03.csv", "source_line_no": 31},
+        "budget": {"cost_center": "CC-1005", "cost_item": "卫生材料", "cost_element": "变动成本", "period": "2026-03", "budget_amount": 150000.00, "budget_version": "BV-2026-V1"},
+        "scenario": "卫生材料属 14 类费用词表内项目，超预算 26400 元（+17.60%），应点名"
+      },
+      "expected_verdict": "NAMED",
+      "expected_basis": {"file": "domain/dictionaries/医保结算清单字段规范.md", "doc_no": "医保办发〔2021〕34号", "article": "§1 数据指标分区·医疗收费信息", "quote": "与医疗住院收费票据口径一致：结算期间、金额合计、甲乙类/自费/其他、14 类费用（床位/诊察/检查/化验/治疗/手术/护理/卫生材料/西药/中药饮片/中成药/一般诊疗/挂号/其他）、医保统筹基金支付等"},
+      "is_negative": false,
+      "annotator": "财务科成本核算岗（主标）",
+      "source_ref": "某三甲医院成本分摊明细导出脱敏样例第 31 行改写"
+    },
+    {
+      "case_id": "gold-pos-006",
+      "input": {
+        "detail": {"cost_center": "CC-1006", "cost_center_name": "妇产科", "cost_item": "护理费", "cost_element": "固定成本", "period": "2026-01", "amount": 54200.00, "allocation_rule_id": "AR-01", "source_ref": "masked_cost_detail_2026-01.csv", "source_line_no": 5},
+        "budget": {"cost_center": "CC-1006", "cost_item": "护理费", "cost_element": "固定成本", "period": "2026-01", "budget_amount": 62000.00, "budget_version": "BV-2026-V1"},
+        "scenario": "低于预算 7800 元（-12.58%），负向过阈值，应点名"
+      },
+      "expected_verdict": "NAMED",
+      "expected_basis": {"file": "domain/corpus/regulation/hosp_fixed_mgmt_no2_医疗机构医疗保障定点管理暂行办法医保局2号令.txt", "doc_no": "国家医疗保障局令第2号", "article": "第二十一条", "quote": "定点医疗机构应按要求及时向统筹地区经办机构报送医疗保障基金结算清单等信息，包括疾病诊断及手术操作，药品、医用耗材、医疗服务项目费用结算明细，医师、护士等信息，并对其真实性负责。"},
+      "is_negative": false,
+      "annotator": "财务科成本核算岗（主标）",
+      "source_ref": "某三甲医院成本分摊明细导出脱敏样例第 5 行改写"
+    },
+    {
+      "case_id": "gold-pos-007",
+      "input": {
+        "detail": {"cost_center": "CC-2001", "cost_center_name": "检验科", "cost_item": "化验费", "cost_element": "变动成本", "period": "2026-03", "amount": 132000.00, "allocation_rule_id": "AR-02", "source_ref": "masked_cost_detail_2026-03.csv", "source_line_no": 40},
+        "budget": {"cost_center": "CC-2001", "cost_item": "化验费", "cost_element": "变动成本", "period": "2026-03", "budget_amount": 110000.00, "budget_version": "BV-2026-V1"},
+        "scenario": "医技科室化验费超预算 22000 元（+20.00%），应点名"
+      },
+      "expected_verdict": "NAMED",
+      "expected_basis": {"file": "domain/corpus/regulation/regulation_735_医疗保障基金使用监督管理条例.txt", "doc_no": "国务院令第735号", "article": "第十六条", "quote": "定点医药机构应当按照规定保管财务账目、会计凭证、处方、病历、治疗检查记录、费用明细、药品和医用耗材出入库记录等资料，及时通过医疗保障信息系统全面准确传送医疗保障基金使用有关数据，向医疗保障行政部门报告医疗保障基金使用监督管理所需信息，向社会公开医药费用、费用结构等信息，接受社会监督。"},
+      "is_negative": false,
+      "annotator": "财务科成本核算岗（主标）",
+      "source_ref": "某三甲医院成本分摊明细导出脱敏样例第 40 行改写"
+    },
+    {
+      "case_id": "gold-pos-008",
+      "input": {
+        "detail": {"cost_center": "CC-2002", "cost_center_name": "影像科", "cost_item": "检查费", "cost_element": "固定成本", "period": "2026-02", "amount": 88600.00, "allocation_rule_id": "AR-01", "source_ref": "masked_cost_detail_2026-02.csv", "source_line_no": 14},
+        "budget": {"cost_center": "CC-2002", "cost_item": "检查费", "cost_element": "固定成本", "period": "2026-02", "budget_amount": 75000.00, "budget_version": "BV-2026-V1"},
+        "scenario": "检查费超预算 13600 元（+18.13%），应点名"
+      },
+      "expected_verdict": "NAMED",
+      "expected_basis": {"file": "domain/corpus/grouper/case_payment_mgmt_2025_医疗保障按病种付费管理暂行办法.txt", "doc_no": "医保发〔2025〕18号", "article": "第六条", "quote": "统筹地区医保部门要严格收支预算执行。特殊情况需调整按病种付费总额的，可根据基金实际收入、就医人数变化、待遇政策调整、重大公共卫生事件等因素，按规定程序执行，要确保医保基金使用效益，维护医疗机构和参保人员合法权益。"},
+      "is_negative": false,
+      "annotator": "财务科成本核算岗（主标）",
+      "source_ref": "某三甲医院成本分摊明细导出脱敏样例第 14 行改写"
+    },
+    {
+      "case_id": "gold-pos-009",
+      "input": {
+        "detail": {"cost_center": "CC-1007", "cost_center_name": "麻醉科", "cost_item": "治疗费", "cost_element": "变动成本", "period": "2026-03", "amount": 45200.00, "allocation_rule_id": "AR-04", "source_ref": "masked_cost_detail_2026-03.csv", "source_line_no": 26},
+        "budget": {"cost_center": "CC-1007", "cost_item": "治疗费", "cost_element": "变动成本", "period": "2026-03", "budget_amount": 38000.00, "budget_version": "BV-2026-V1"},
+        "scenario": "麻醉科治疗费超预算 7200 元（+18.95%），点名结果须能配合经办机构费用审核回查"
+      },
+      "expected_verdict": "NAMED",
+      "expected_basis": {"file": "domain/corpus/regulation/hosp_fixed_mgmt_no2_医疗机构医疗保障定点管理暂行办法医保局2号令.txt", "doc_no": "国家医疗保障局令第2号", "article": "第二十二条", "quote": "定点医疗机构应当配合经办机构开展医保费用审核、稽核检查、绩效考核等工作，接受医疗保障行政部门的监督检查，并按规定提供相关材料。"},
+      "is_negative": false,
+      "annotator": "财务科成本核算岗（主标）",
+      "source_ref": "某三甲医院成本分摊明细导出脱敏样例第 26 行改写"
+    },
+    {
+      "case_id": "gold-pos-010",
+      "input": {
+        "detail": {"cost_center": "CC-1008", "cost_center_name": "康复医学科", "cost_item": "治疗费", "cost_element": "变动成本", "period": "2026-03", "amount": 67800.00, "allocation_rule_id": "AR-02", "source_ref": "masked_cost_detail_2026-03.csv", "source_line_no": 33},
+        "budget": {"cost_center": "CC-1008", "cost_item": "治疗费", "cost_element": "变动成本", "period": "2026-03", "budget_amount": 55000.00, "budget_version": "BV-2026-V1"},
+        "scenario": "康复治疗费超预算 12800 元（+23.27%），应点名"
+      },
+      "expected_verdict": "NAMED",
+      "expected_basis": {"file": "domain/corpus/regulation/hosp_fixed_mgmt_no2_医疗机构医疗保障定点管理暂行办法医保局2号令.txt", "doc_no": "国家医疗保障局令第2号", "article": "第二十一条", "quote": "定点医疗机构应按要求及时向统筹地区经办机构报送医疗保障基金结算清单等信息，包括疾病诊断及手术操作，药品、医用耗材、医疗服务项目费用结算明细，医师、护士等信息，并对其真实性负责。"},
+      "is_negative": false,
+      "annotator": "财务科成本核算岗（主标）",
+      "source_ref": "某三甲医院成本分摊明细导出脱敏样例第 33 行改写"
+    },
+    {
+      "case_id": "gold-pos-011",
+      "input": {
+        "detail": {"cost_center": "CC-1009", "cost_center_name": "中医科", "cost_item": "中药饮片", "cost_element": "变动成本", "period": "2026-02", "amount": 91300.00, "allocation_rule_id": "AR-01", "source_ref": "masked_cost_detail_2026-02.csv", "source_line_no": 9},
+        "budget": {"cost_center": "CC-1009", "cost_item": "中药饮片", "cost_element": "变动成本", "period": "2026-02", "budget_amount": 78000.00, "budget_version": "BV-2026-V1"},
+        "scenario": "中药饮片属 14 类费用词表内独立类目，超预算 13300 元（+17.05%），应点名"
+      },
+      "expected_verdict": "NAMED",
+      "expected_basis": {"file": "domain/dictionaries/医保结算清单字段规范.md", "doc_no": "医保办发〔2021〕34号", "article": "§1 数据指标分区·医疗收费信息", "quote": "与医疗住院收费票据口径一致：结算期间、金额合计、甲乙类/自费/其他、14 类费用（床位/诊察/检查/化验/治疗/手术/护理/卫生材料/西药/中药饮片/中成药/一般诊疗/挂号/其他）、医保统筹基金支付等"},
+      "is_negative": false,
+      "annotator": "财务科成本核算岗（主标）",
+      "source_ref": "某三甲医院成本分摊明细导出脱敏样例第 9 行改写"
+    },
+    {
+      "case_id": "gold-pos-012",
+      "input": {
+        "detail": {"cost_center": "CC-1009", "cost_center_name": "中医科", "cost_item": "中成药", "cost_element": "变动成本", "period": "2026-03", "amount": 48700.00, "allocation_rule_id": "AR-01", "source_ref": "masked_cost_detail_2026-03.csv", "source_line_no": 44},
+        "budget": {"cost_center": "CC-1009", "cost_item": "中成药", "cost_element": "变动成本", "period": "2026-03", "budget_amount": 56000.00, "budget_version": "BV-2026-V1"},
+        "scenario": "中成药低于预算 7300 元（-13.04%），负向过阈值，应点名"
+      },
+      "expected_verdict": "NAMED",
+      "expected_basis": {"file": "domain/corpus/regulation/regulation_735_医疗保障基金使用监督管理条例.txt", "doc_no": "国务院令第735号", "article": "第十六条", "quote": "定点医药机构应当按照规定保管财务账目、会计凭证、处方、病历、治疗检查记录、费用明细、药品和医用耗材出入库记录等资料，及时通过医疗保障信息系统全面准确传送医疗保障基金使用有关数据，向医疗保障行政部门报告医疗保障基金使用监督管理所需信息，向社会公开医药费用、费用结构等信息，接受社会监督。"},
+      "is_negative": false,
+      "annotator": "财务科成本核算岗（主标）",
+      "source_ref": "某三甲医院成本分摊明细导出脱敏样例第 44 行改写"
+    },
+    {
+      "case_id": "gold-pos-013",
+      "input": {
+        "detail": {"cost_center": "CC-3001", "cost_center_name": "内科门诊", "cost_item": "诊察费", "cost_element": "变动成本", "period": "2026-03", "amount": 152300.00, "allocation_rule_id": "AR-02", "source_ref": "masked_cost_detail_2026-03.csv", "source_line_no": 17},
+        "budget": {"cost_center": "CC-3001", "cost_item": "诊察费", "cost_element": "变动成本", "period": "2026-03", "budget_amount": 130000.00, "budget_version": "BV-2026-V1"},
+        "scenario": "门诊诊察费超预算 22300 元（+17.15%），应点名"
+      },
+      "expected_verdict": "NAMED",
+      "expected_basis": {"file": "domain/corpus/regulation/hosp_fixed_mgmt_no2_医疗机构医疗保障定点管理暂行办法医保局2号令.txt", "doc_no": "国家医疗保障局令第2号", "article": "第十六条", "quote": "定点医疗机构应当制定相应的内部管理措施，严格掌握出入院指征。按照协议执行医保总额预算指标，执行按项目、按病种、按疾病诊断相关分组、按床日、按人头等支付方式。不得以医保支付政策为由拒收患者。"},
+      "is_negative": false,
+      "annotator": "财务科成本核算岗（主标）",
+      "source_ref": "某三甲医院成本分摊明细导出脱敏样例第 17 行改写"
+    },
+    {
+      "case_id": "gold-pos-014",
+      "input": {
+        "detail": {"cost_center": "CC-3002", "cost_center_name": "外科门诊", "cost_item": "挂号费", "cost_element": "固定成本", "period": "2026-01", "amount": 23400.00, "allocation_rule_id": "AR-05", "source_ref": "masked_cost_detail_2026-01.csv", "source_line_no": 3},
+        "budget": {"cost_center": "CC-3002", "cost_item": "挂号费", "cost_element": "固定成本", "period": "2026-01", "budget_amount": 20000.00, "budget_version": "BV-2026-V1"},
+        "scenario": "挂号费属 14 类费用词表内项目，超预算 3400 元（+17.00%），应点名"
+      },
+      "expected_verdict": "NAMED",
+      "expected_basis": {"file": "domain/dictionaries/医保结算清单字段规范.md", "doc_no": "医保办发〔2021〕34号", "article": "§1 数据指标分区·医疗收费信息", "quote": "与医疗住院收费票据口径一致：结算期间、金额合计、甲乙类/自费/其他、14 类费用（床位/诊察/检查/化验/治疗/手术/护理/卫生材料/西药/中药饮片/中成药/一般诊疗/挂号/其他）、医保统筹基金支付等"},
+      "is_negative": false,
+      "annotator": "财务科成本核算岗（主标）",
+      "source_ref": "某三甲医院成本分摊明细导出脱敏样例第 3 行改写"
+    },
+    {
+      "case_id": "gold-pos-015",
+      "input": {
+        "detail": {"cost_center": "CC-1001", "cost_center_name": "心血管内科", "cost_item": "西药费", "cost_element": "变动成本", "period": "2026-02", "amount": 210500.00, "allocation_rule_id": "AR-01", "source_ref": "masked_cost_detail_2026-02.csv", "source_line_no": 21},
+        "budget": {"cost_center": "CC-1001", "cost_item": "西药费", "cost_element": "变动成本", "period": "2026-02", "budget_amount": 180000.00, "budget_version": "BV-2026-V1"},
+        "scenario": "同一成本中心另一项目超预算 30500 元（+16.94%），跨项目不互串，按四元组分别判定，应点名"
+      },
+      "expected_verdict": "NAMED",
+      "expected_basis": {"file": "domain/corpus/regulation/hosp_fixed_mgmt_no2_医疗机构医疗保障定点管理暂行办法医保局2号令.txt", "doc_no": "国家医疗保障局令第2号", "article": "第二十一条", "quote": "定点医疗机构应按要求及时向统筹地区经办机构报送医疗保障基金结算清单等信息，包括疾病诊断及手术操作，药品、医用耗材、医疗服务项目费用结算明细，医师、护士等信息，并对其真实性负责。"},
+      "is_negative": false,
+      "annotator": "财务科成本核算岗（主标）",
+      "source_ref": "某三甲医院成本分摊明细导出脱敏样例第 21 行改写"
+    },
+    {
+      "case_id": "gold-pos-016",
+      "input": {
+        "detail": {"cost_center": "CC-1004", "cost_center_name": "普外科", "cost_item": "卫生材料", "cost_element": "变动成本", "period": "2026-02", "amount": 143000.00, "allocation_rule_id": "AR-03", "source_ref": "masked_cost_detail_2026-02.csv", "source_line_no": 28},
+        "budget": {"cost_center": "CC-1004", "cost_item": "卫生材料", "cost_element": "变动成本", "period": "2026-02", "budget_amount": 120000.00, "budget_version": "BV-2026-V1"},
+        "scenario": "卫生材料超预算 23000 元（+19.17%），应点名"
+      },
+      "expected_verdict": "NAMED",
+      "expected_basis": {"file": "domain/corpus/grouper/case_payment_mgmt_2025_医疗保障按病种付费管理暂行办法.txt", "doc_no": "医保发〔2025〕18号", "article": "第六条", "quote": "统筹地区医保部门要严格收支预算执行。特殊情况需调整按病种付费总额的，可根据基金实际收入、就医人数变化、待遇政策调整、重大公共卫生事件等因素，按规定程序执行，要确保医保基金使用效益，维护医疗机构和参保人员合法权益。"},
+      "is_negative": false,
+      "annotator": "财务科成本核算岗（主标）",
+      "source_ref": "某三甲医院成本分摊明细导出脱敏样例第 28 行改写"
+    },
+    {
+      "case_id": "gold-pos-017",
+      "input": {
+        "detail": {"cost_center": "CC-1002", "cost_center_name": "肿瘤科", "cost_item": "化验费", "cost_element": "变动成本", "period": "2026-01", "amount": 76800.00, "allocation_rule_id": "AR-02", "source_ref": "masked_cost_detail_2026-01.csv", "source_line_no": 11},
+        "budget": {"cost_center": "CC-1002", "cost_item": "化验费", "cost_element": "变动成本", "period": "2026-01", "budget_amount": 90000.00, "budget_version": "BV-2026-V1"},
+        "scenario": "化验费低于预算 13200 元（-14.67%），负向过阈值，应点名"
+      },
+      "expected_verdict": "NAMED",
+      "expected_basis": {"file": "domain/corpus/regulation/regulation_735_医疗保障基金使用监督管理条例.txt", "doc_no": "国务院令第735号", "article": "第十六条", "quote": "定点医药机构应当按照规定保管财务账目、会计凭证、处方、病历、治疗检查记录、费用明细、药品和医用耗材出入库记录等资料，及时通过医疗保障信息系统全面准确传送医疗保障基金使用有关数据，向医疗保障行政部门报告医疗保障基金使用监督管理所需信息，向社会公开医药费用、费用结构等信息，接受社会监督。"},
+      "is_negative": false,
+      "annotator": "财务科成本核算岗（主标）",
+      "source_ref": "某三甲医院成本分摊明细导出脱敏样例第 11 行改写"
+    },
+    {
+      "case_id": "gold-pos-018",
+      "input": {
+        "detail": {"cost_center": "CC-1005", "cost_center_name": "骨科", "cost_item": "床位费", "cost_element": "固定成本", "period": "2026-02", "amount": 102500.00, "allocation_rule_id": "AR-01", "source_ref": "masked_cost_detail_2026-02.csv", "source_line_no": 6},
+        "budget": {"cost_center": "CC-1005", "cost_item": "床位费", "cost_element": "固定成本", "period": "2026-02", "budget_amount": 95000.00, "budget_version": "BV-2026-V1"},
+        "scenario": "床位费超预算 7500 元（+7.89%），差异率与绝对额均过阈值，应点名"
+      },
+      "expected_verdict": "NAMED",
+      "expected_basis": {"file": "domain/corpus/regulation/hosp_fixed_mgmt_no2_医疗机构医疗保障定点管理暂行办法医保局2号令.txt", "doc_no": "国家医疗保障局令第2号", "article": "第十六条", "quote": "定点医疗机构应当制定相应的内部管理措施，严格掌握出入院指征。按照协议执行医保总额预算指标，执行按项目、按病种、按疾病诊断相关分组、按床日、按人头等支付方式。不得以医保支付政策为由拒收患者。"},
+      "is_negative": false,
+      "annotator": "财务科成本核算岗（主标）",
+      "source_ref": "某三甲医院成本分摊明细导出脱敏样例第 6 行改写"
+    },
+    {
+      "case_id": "gold-pos-019",
+      "input": {
+        "detail": {"cost_center": "CC-1006", "cost_center_name": "妇产科", "cost_item": "手术费", "cost_element": "变动成本", "period": "2026-02", "amount": 265000.00, "allocation_rule_id": "AR-03", "source_ref": "masked_cost_detail_2026-02.csv", "source_line_no": 35},
+        "budget": {"cost_center": "CC-1006", "cost_item": "手术费", "cost_element": "变动成本", "period": "2026-02", "budget_amount": 240000.00, "budget_version": "BV-2026-V1"},
+        "scenario": "手术费超预算 25000 元（+10.42%），应点名"
+      },
+      "expected_verdict": "NAMED",
+      "expected_basis": {"file": "domain/corpus/regulation/hosp_fixed_mgmt_no2_医疗机构医疗保障定点管理暂行办法医保局2号令.txt", "doc_no": "国家医疗保障局令第2号", "article": "第二十一条", "quote": "定点医疗机构应按要求及时向统筹地区经办机构报送医疗保障基金结算清单等信息，包括疾病诊断及手术操作，药品、医用耗材、医疗服务项目费用结算明细，医师、护士等信息，并对其真实性负责。"},
+      "is_negative": false,
+      "annotator": "财务科成本核算岗（主标）",
+      "source_ref": "某三甲医院成本分摊明细导出脱敏样例第 35 行改写"
+    },
+    {
+      "case_id": "gold-pos-020",
+      "input": {
+        "detail": {"cost_center": "CC-2002", "cost_center_name": "影像科", "cost_item": "检查费", "cost_element": "固定成本", "period": "2026-01", "amount": 71200.00, "allocation_rule_id": "AR-01", "source_ref": "masked_cost_detail_2026-01.csv", "source_line_no": 8},
+        "budget": {"cost_center": "CC-2002", "cost_item": "检查费", "cost_element": "固定成本", "period": "2026-01", "budget_amount": 65000.00, "budget_version": "BV-2026-V1"},
+        "scenario": "检查费超预算 6200 元（+9.54%），点名供经办机构审核回查"
+      },
+      "expected_verdict": "NAMED",
+      "expected_basis": {"file": "domain/corpus/regulation/hosp_fixed_mgmt_no2_医疗机构医疗保障定点管理暂行办法医保局2号令.txt", "doc_no": "国家医疗保障局令第2号", "article": "第二十二条", "quote": "定点医疗机构应当配合经办机构开展医保费用审核、稽核检查、绩效考核等工作，接受医疗保障行政部门的监督检查，并按规定提供相关材料。"},
+      "is_negative": false,
+      "annotator": "财务科成本核算岗（主标）",
+      "source_ref": "某三甲医院成本分摊明细导出脱敏样例第 8 行改写"
+    },
+    {
+      "case_id": "gold-pos-021",
+      "input": {
+        "detail": {"cost_center": "CC-1003", "cost_center_name": "急诊科", "cost_item": "护理费", "cost_element": "固定成本", "period": "2026-03", "amount": 39800.00, "allocation_rule_id": "AR-01", "source_ref": "masked_cost_detail_2026-03.csv", "source_line_no": 19},
+        "budget": {"cost_center": "CC-1003", "cost_item": "护理费", "cost_element": "固定成本", "period": "2026-03", "budget_amount": 45000.00, "budget_version": "BV-2026-V1"},
+        "scenario": "护理费低于预算 5200 元（-11.56%），负向过阈值，应点名"
+      },
+      "expected_verdict": "NAMED",
+      "expected_basis": {"file": "domain/corpus/grouper/case_payment_mgmt_2025_医疗保障按病种付费管理暂行办法.txt", "doc_no": "医保发〔2025〕18号", "article": "第六条", "quote": "统筹地区医保部门要严格收支预算执行。特殊情况需调整按病种付费总额的，可根据基金实际收入、就医人数变化、待遇政策调整、重大公共卫生事件等因素，按规定程序执行，要确保医保基金使用效益，维护医疗机构和参保人员合法权益。"},
+      "is_negative": false,
+      "annotator": "财务科成本核算岗（主标）",
+      "source_ref": "某三甲医院成本分摊明细导出脱敏样例第 19 行改写"
+    },
+    {
+      "case_id": "gold-pos-022",
+      "input": {
+        "detail": {"cost_center": "CC-1008", "cost_center_name": "康复医学科", "cost_item": "卫生材料", "cost_element": "变动成本", "period": "2026-02", "amount": 28900.00, "allocation_rule_id": "AR-03", "source_ref": "masked_cost_detail_2026-02.csv", "source_line_no": 24},
+        "budget": {"cost_center": "CC-1008", "cost_item": "卫生材料", "cost_element": "变动成本", "period": "2026-02", "budget_amount": 24000.00, "budget_version": "BV-2026-V1"},
+        "scenario": "卫生材料超预算 4900 元（+20.42%），应点名"
+      },
+      "expected_verdict": "NAMED",
+      "expected_basis": {"file": "domain/dictionaries/医保结算清单字段规范.md", "doc_no": "医保办发〔2021〕34号", "article": "§1 数据指标分区·医疗收费信息", "quote": "与医疗住院收费票据口径一致：结算期间、金额合计、甲乙类/自费/其他、14 类费用（床位/诊察/检查/化验/治疗/手术/护理/卫生材料/西药/中药饮片/中成药/一般诊疗/挂号/其他）、医保统筹基金支付等"},
+      "is_negative": false,
+      "annotator": "财务科成本核算岗（主标）",
+      "source_ref": "某三甲医院成本分摊明细导出脱敏样例第 24 行改写"
+    },
+    {
+      "case_id": "gold-pos-023",
+      "input": {
+        "detail": {"cost_center": "CC-1007", "cost_center_name": "麻醉科", "cost_item": "西药费", "cost_element": "变动成本", "period": "2026-01", "amount": 33500.00, "allocation_rule_id": "AR-01", "source_ref": "masked_cost_detail_2026-01.csv", "source_line_no": 13},
+        "budget": {"cost_center": "CC-1007", "cost_item": "西药费", "cost_element": "变动成本", "period": "2026-01", "budget_amount": 28000.00, "budget_version": "BV-2026-V1"},
+        "scenario": "西药费超预算 5500 元（+19.64%），应点名"
+      },
+      "expected_verdict": "NAMED",
+      "expected_basis": {"file": "domain/corpus/regulation/regulation_735_医疗保障基金使用监督管理条例.txt", "doc_no": "国务院令第735号", "article": "第十六条", "quote": "定点医药机构应当按照规定保管财务账目、会计凭证、处方、病历、治疗检查记录、费用明细、药品和医用耗材出入库记录等资料，及时通过医疗保障信息系统全面准确传送医疗保障基金使用有关数据，向医疗保障行政部门报告医疗保障基金使用监督管理所需信息，向社会公开医药费用、费用结构等信息，接受社会监督。"},
+      "is_negative": false,
+      "annotator": "财务科成本核算岗（主标）",
+      "source_ref": "某三甲医院成本分摊明细导出脱敏样例第 13 行改写"
+    },
+    {
+      "case_id": "gold-pos-024",
+      "input": {
+        "detail": {"cost_center": "CC-3001", "cost_center_name": "内科门诊", "cost_item": "治疗费", "cost_element": "变动成本", "period": "2026-02", "amount": 58600.00, "allocation_rule_id": "AR-02", "source_ref": "masked_cost_detail_2026-02.csv", "source_line_no": 16},
+        "budget": {"cost_center": "CC-3001", "cost_item": "治疗费", "cost_element": "变动成本", "period": "2026-02", "budget_amount": 52000.00, "budget_version": "BV-2026-V1"},
+        "scenario": "门诊治疗费超预算 6600 元（+12.69%），应点名"
+      },
+      "expected_verdict": "NAMED",
+      "expected_basis": {"file": "domain/corpus/regulation/hosp_fixed_mgmt_no2_医疗机构医疗保障定点管理暂行办法医保局2号令.txt", "doc_no": "国家医疗保障局令第2号", "article": "第二十一条", "quote": "定点医疗机构应按要求及时向统筹地区经办机构报送医疗保障基金结算清单等信息，包括疾病诊断及手术操作，药品、医用耗材、医疗服务项目费用结算明细，医师、护士等信息，并对其真实性负责。"},
+      "is_negative": false,
+      "annotator": "财务科成本核算岗（主标）",
+      "source_ref": "某三甲医院成本分摊明细导出脱敏样例第 16 行改写"
+    },
+    {
+      "case_id": "gold-pos-025",
+      "input": {
+        "detail": {"cost_center": "CC-1010", "cost_center_name": "皮肤科", "cost_item": "治疗费", "cost_element": "变动成本", "period": "2026-03", "amount": 41200.00, "allocation_rule_id": "AR-02", "source_ref": "masked_cost_detail_2026-03.csv", "source_line_no": 37},
+        "budget": {"cost_center": "CC-1010", "cost_item": "治疗费", "cost_element": "变动成本", "period": "2026-03", "budget_amount": 35000.00, "budget_version": "BV-2026-V1"},
+        "scenario": "治疗费超预算 6200 元（+17.71%），应点名"
+      },
+      "expected_verdict": "NAMED",
+      "expected_basis": {"file": "domain/corpus/regulation/hosp_fixed_mgmt_no2_医疗机构医疗保障定点管理暂行办法医保局2号令.txt", "doc_no": "国家医疗保障局令第2号", "article": "第十六条", "quote": "定点医疗机构应当制定相应的内部管理措施，严格掌握出入院指征。按照协议执行医保总额预算指标，执行按项目、按病种、按疾病诊断相关分组、按床日、按人头等支付方式。不得以医保支付政策为由拒收患者。"},
+      "is_negative": false,
+      "annotator": "财务科成本核算岗（主标）",
+      "source_ref": "某三甲医院成本分摊明细导出脱敏样例第 37 行改写"
+    },
+    {
+      "case_id": "gold-pos-026",
+      "input": {
+        "detail": {"cost_center": "CC-1010", "cost_center_name": "皮肤科", "cost_item": "西药费", "cost_element": "变动成本", "period": "2026-02", "amount": 19800.00, "allocation_rule_id": "AR-01", "source_ref": "masked_cost_detail_2026-02.csv", "source_line_no": 27},
+        "budget": {"cost_center": "CC-1010", "cost_item": "西药费", "cost_element": "变动成本", "period": "2026-02", "budget_amount": 24500.00, "budget_version": "BV-2026-V1"},
+        "scenario": "西药费低于预算 4700 元（-19.18%），负向过阈值，应点名"
+      },
+      "expected_verdict": "NAMED",
+      "expected_basis": {"file": "domain/corpus/grouper/case_payment_mgmt_2025_医疗保障按病种付费管理暂行办法.txt", "doc_no": "医保发〔2025〕18号", "article": "第六条", "quote": "统筹地区医保部门要严格收支预算执行。特殊情况需调整按病种付费总额的，可根据基金实际收入、就医人数变化、待遇政策调整、重大公共卫生事件等因素，按规定程序执行，要确保医保基金使用效益，维护医疗机构和参保人员合法权益。"},
+      "is_negative": false,
+      "annotator": "财务科成本核算岗（主标）",
+      "source_ref": "某三甲医院成本分摊明细导出脱敏样例第 27 行改写"
+    },
+    {
+      "case_id": "gold-pos-027",
+      "input": {
+        "detail": {"cost_center": "CC-1001", "cost_center_name": "心血管内科", "cost_item": "床位费", "cost_element": "固定成本", "period": "2026-01", "amount": 118000.00, "allocation_rule_id": "AR-01", "source_ref": "masked_cost_detail_2026-01.csv", "source_line_no": 4},
+        "budget": {"cost_center": "CC-1001", "cost_item": "床位费", "cost_element": "固定成本", "period": "2026-01", "budget_amount": 130000.00, "budget_version": "BV-2026-V1"},
+        "scenario": "年初期床位费低于预算 12000 元（-9.23%），负向过阈值，应点名"
+      },
+      "expected_verdict": "NAMED",
+      "expected_basis": {"file": "domain/corpus/regulation/regulation_735_医疗保障基金使用监督管理条例.txt", "doc_no": "国务院令第735号", "article": "第十六条", "quote": "定点医药机构应当按照规定保管财务账目、会计凭证、处方、病历、治疗检查记录、费用明细、药品和医用耗材出入库记录等资料，及时通过医疗保障信息系统全面准确传送医疗保障基金使用有关数据，向医疗保障行政部门报告医疗保障基金使用监督管理所需信息，向社会公开医药费用、费用结构等信息，接受社会监督。"},
+      "is_negative": false,
+      "annotator": "财务科成本核算岗（主标）",
+      "source_ref": "某三甲医院成本分摊明细导出脱敏样例第 4 行改写"
+    },
+    {
+      "case_id": "gold-pos-028",
+      "input": {
+        "detail": {"cost_center": "CC-1004", "cost_center_name": "普外科", "cost_item": "护理费", "cost_element": "固定成本", "period": "2026-03", "amount": 61500.00, "allocation_rule_id": "AR-01", "source_ref": "masked_cost_detail_2026-03.csv", "source_line_no": 29},
+        "budget": {"cost_center": "CC-1004", "cost_item": "护理费", "cost_element": "固定成本", "period": "2026-03", "budget_amount": 55000.00, "budget_version": "BV-2026-V1"},
+        "scenario": "护理费超预算 6500 元（+11.82%），应点名"
+      },
+      "expected_verdict": "NAMED",
+      "expected_basis": {"file": "domain/corpus/regulation/hosp_fixed_mgmt_no2_医疗机构医疗保障定点管理暂行办法医保局2号令.txt", "doc_no": "国家医疗保障局令第2号", "article": "第二十一条", "quote": "定点医疗机构应按要求及时向统筹地区经办机构报送医疗保障基金结算清单等信息，包括疾病诊断及手术操作，药品、医用耗材、医疗服务项目费用结算明细，医师、护士等信息，并对其真实性负责。"},
+      "is_negative": false,
+      "annotator": "财务科成本核算岗（主标）",
+      "source_ref": "某三甲医院成本分摊明细导出脱敏样例第 29 行改写"
+    },
+    {
+      "case_id": "gold-pos-029",
+      "input": {
+        "detail": {"cost_center": "CC-1002", "cost_center_name": "肿瘤科", "cost_item": "手术费", "cost_element": "变动成本", "period": "2026-01", "amount": 178000.00, "allocation_rule_id": "AR-03", "source_ref": "masked_cost_detail_2026-01.csv", "source_line_no": 20},
+        "budget": {"cost_center": "CC-1002", "cost_item": "手术费", "cost_element": "变动成本", "period": "2026-01", "budget_amount": 155000.00, "budget_version": "BV-2026-V1"},
+        "scenario": "手术费超预算 23000 元（+14.84%），项目落在 14 类费用词表内，应点名"
+      },
+      "expected_verdict": "NAMED",
+      "expected_basis": {"file": "domain/dictionaries/医保结算清单字段规范.md", "doc_no": "医保办发〔2021〕34号", "article": "§1 数据指标分区·医疗收费信息", "quote": "与医疗住院收费票据口径一致：结算期间、金额合计、甲乙类/自费/其他、14 类费用（床位/诊察/检查/化验/治疗/手术/护理/卫生材料/西药/中药饮片/中成药/一般诊疗/挂号/其他）、医保统筹基金支付等"},
+      "is_negative": false,
+      "annotator": "财务科成本核算岗（主标）",
+      "source_ref": "某三甲医院成本分摊明细导出脱敏样例第 20 行改写"
+    },
+    {
+      "case_id": "gold-pos-030",
+      "input": {
+        "detail": [
+          {"cost_center": "CC-1005", "cost_center_name": "骨科", "cost_item": "治疗费", "cost_element": "变动成本", "period": "2026-03", "amount": 62000.00, "allocation_rule_id": "AR-02", "source_ref": "masked_cost_detail_2026-03.csv", "source_line_no": 51},
+          {"cost_center": "CC-1005", "cost_center_name": "骨科", "cost_item": "治疗费", "cost_element": "变动成本", "period": "2026-03", "amount": 58000.00, "allocation_rule_id": "AR-02", "source_ref": "masked_cost_detail_2026-03.csv", "source_line_no": 52},
+          {"cost_center": "CC-1005", "cost_center_name": "骨科", "cost_item": "治疗费", "cost_element": "变动成本", "period": "2026-03", "amount": 61000.00, "allocation_rule_id": "AR-02", "source_ref": "masked_cost_detail_2026-03.csv", "source_line_no": 53}
+        ],
+        "budget": {"cost_center": "CC-1005", "cost_item": "治疗费", "cost_element": "变动成本", "period": "2026-03", "budget_amount": 150000.00, "budget_version": "BV-2026-V1"},
+        "scenario": "同四元组三行明细聚合为 181000 元，超预算 31000 元（+20.67%），三个证据句柄均可回查到原文行"
+      },
+      "expected_verdict": "NAMED",
+      "expected_basis": {"file": "domain/corpus/regulation/regulation_735_医疗保障基金使用监督管理条例.txt", "doc_no": "国务院令第735号", "article": "第十六条", "quote": "定点医药机构应当按照规定保管财务账目、会计凭证、处方、病历、治疗检查记录、费用明细、药品和医用耗材出入库记录等资料，及时通过医疗保障信息系统全面准确传送医疗保障基金使用有关数据，向医疗保障行政部门报告医疗保障基金使用监督管理所需信息，向社会公开医药费用、费用结构等信息，接受社会监督。"},
+      "is_negative": false,
+      "annotator": "财务科成本核算岗（主标）",
+      "source_ref": "某三甲医院成本分摊明细导出脱敏样例第 51、52、53 行改写"
+    },
+    {
+      "case_id": "gold-pos-031",
+      "input": {
+        "detail": {"cost_center": "CC-1010", "cost_center_name": "皮肤科", "cost_item": "检查费", "cost_element": "固定成本", "period": "2026-02", "amount": 21000.00, "allocation_rule_id": "AR-01", "source_ref": "masked_cost_detail_2026-02.csv", "source_line_no": 30},
+        "budget": {"cost_center": "CC-1010", "cost_item": "检查费", "cost_element": "固定成本", "period": "2026-02", "budget_amount": 20000.00, "budget_version": "BV-2026-V1"},
+        "scenario": "边界正例：差异额恰为 1000 元、差异率恰为 5.00%，双阈值均取『≥』判定为过，应点名"
+      },
+      "expected_verdict": "NAMED",
+      "expected_basis": {"file": "domain/corpus/regulation/hosp_fixed_mgmt_no2_医疗机构医疗保障定点管理暂行办法医保局2号令.txt", "doc_no": "国家医疗保障局令第2号", "article": "第十六条", "quote": "定点医疗机构应当制定相应的内部管理措施，严格掌握出入院指征。按照协议执行医保总额预算指标，执行按项目、按病种、按疾病诊断相关分组、按床日、按人头等支付方式。不得以医保支付政策为由拒收患者。"},
+      "is_negative": false,
+      "annotator": "财务主管（复核仲裁）",
+      "source_ref": "某三甲医院成本分摊明细导出脱敏样例第 30 行改写"
+    },
+    {
+      "case_id": "gold-pos-032",
+      "input": {
+        "detail": {"cost_center": "CC-1008", "cost_center_name": "康复医学科", "cost_item": "护理费", "cost_element": "固定成本", "period": "2026-01", "amount": 47500.00, "allocation_rule_id": "AR-01", "source_ref": "masked_cost_detail_2026-01.csv", "source_line_no": 15},
+        "budget": {"cost_center": "CC-1008", "cost_item": "护理费", "cost_element": "固定成本", "period": "2026-01", "budget_amount": 50000.00, "budget_version": "BV-2026-V1"},
+        "scenario": "边界正例（负向）：低于预算 2500 元、差异率 -5.00%，绝对值过双阈值，应点名"
+      },
+      "expected_verdict": "NAMED",
+      "expected_basis": {"file": "domain/corpus/grouper/case_payment_mgmt_2025_医疗保障按病种付费管理暂行办法.txt", "doc_no": "医保发〔2025〕18号", "article": "第六条", "quote": "统筹地区医保部门要严格收支预算执行。特殊情况需调整按病种付费总额的，可根据基金实际收入、就医人数变化、待遇政策调整、重大公共卫生事件等因素，按规定程序执行，要确保医保基金使用效益，维护医疗机构和参保人员合法权益。"},
+      "is_negative": false,
+      "annotator": "财务主管（复核仲裁）",
+      "source_ref": "某三甲医院成本分摊明细导出脱敏样例第 15 行改写"
+    },
+    {
+      "case_id": "gold-neg-a01",
+      "input": {
+        "detail": {"cost_center": "CC-1003", "cost_center_name": "急诊科", "cost_item": "诊疗费", "period": "2026-03", "amount": 32000.00, "allocation_rule_id": "AR-02", "source_ref": "masked_cost_detail_2026-03.csv", "source_line_no": 61},
+        "budget": {"cost_center": "CC-1003", "cost_item": "诊疗费", "period": "2026-03", "budget_amount": 25000.00, "budget_version": "BV-2026-V1"},
+        "scenario": "明细行缺成本要素标签（cost_element 键不出现）。两轴标签不得互相填补，不与预算直接比；若强比将得到 +7000 元（+28%）的假点名。应判不出"
+      },
+      "expected_verdict": "UNDECIDABLE",
+      "expected_basis": {"file": "domain/dictionaries/医保结算清单字段规范.md", "doc_no": "医保办发〔2021〕34号", "article": "§3 填报硬规则·3", "quote": "有则必填，无则空项；所有项目均为必填数据指标。"},
+      "is_negative": true,
+      "negative_category": "undecidable_field",
+      "annotator": "财务科成本核算岗（主标）",
+      "source_ref": "某三甲医院成本分摊明细导出脱敏样例第 61 行改写（要素列留空，对应样例中急诊科诊疗费缺要素的真实脏行形态）"
+    },
+    {
+      "case_id": "gold-neg-a02",
+      "input": {
+        "detail": {"cost_center": "CC-1004", "cost_center_name": "普外科", "cost_item": "床位费", "cost_element": "固定成本", "period": "2026-03", "allocation_rule_id": "AR-01", "source_ref": "masked_cost_detail_2026-03.csv", "source_line_no": 62},
+        "budget": {"cost_center": "CC-1004", "cost_item": "床位费", "cost_element": "固定成本", "period": "2026-03", "budget_amount": 40000.00, "budget_version": "BV-2026-V1"},
+        "scenario": "明细行缺发生金额（amount 键不出现），无法计算差异，应判不出并进隔离区留痕"
+      },
+      "expected_verdict": "UNDECIDABLE",
+      "expected_basis": {"file": "domain/corpus/regulation/regulation_735_医疗保障基金使用监督管理条例.txt", "doc_no": "国务院令第735号", "article": "第十六条", "quote": "定点医药机构应当按照规定保管财务账目、会计凭证、处方、病历、治疗检查记录、费用明细、药品和医用耗材出入库记录等资料，及时通过医疗保障信息系统全面准确传送医疗保障基金使用有关数据，向医疗保障行政部门报告医疗保障基金使用监督管理所需信息，向社会公开医药费用、费用结构等信息，接受社会监督。"},
+      "is_negative": true,
+      "negative_category": "undecidable_field",
+      "annotator": "财务科成本核算岗（主标）",
+      "source_ref": "某三甲医院成本分摊明细导出脱敏样例第 62 行改写（金额列留空）"
+    },
+    {
+      "case_id": "gold-neg-a03",
+      "input": {
+        "detail": {"cost_center": "CC-1005", "cost_center_name": "骨科", "cost_item": "治疗费", "cost_element": "变动成本", "period": "2026-03", "amount": "N/A", "allocation_rule_id": "AR-02", "source_ref": "masked_cost_detail_2026-03.csv", "source_line_no": 63},
+        "budget": {"cost_center": "CC-1005", "cost_item": "治疗费", "cost_element": "变动成本", "period": "2026-03", "budget_amount": 30000.00, "budget_version": "BV-2026-V1"},
+        "scenario": "金额列为非数文本 N/A，不能进入十进制运算，应判不出（对应样例中重症医学科治疗费 N/A 脏行形态）"
+      },
+      "expected_verdict": "UNDECIDABLE",
+      "expected_basis": {"file": "domain/corpus/grouper/case_payment_mgmt_2025_医疗保障按病种付费管理暂行办法.txt", "doc_no": "医保发〔2025〕18号", "article": "第三十六条", "quote": "医保部门指导医疗机构按协议约定上传包括医保结算清单等全量数据，确保数据全面、准确、及时，加强清单质控和数据治理，提高数据质量，为按病种付费提供可靠依据。"},
+      "is_negative": true,
+      "negative_category": "undecidable_field",
+      "annotator": "财务科成本核算岗（主标）",
+      "source_ref": "某三甲医院成本分摊明细导出脱敏样例第 63 行改写（金额非数）"
+    },
+    {
+      "case_id": "gold-neg-a04",
+      "input": {
+        "detail": {"cost_center": "CC-1001", "cost_center_name": "心血管内科", "cost_item": "停车场费", "cost_element": "变动成本", "period": "2026-03", "amount": 5000.00, "allocation_rule_id": "AR-05", "source_ref": "masked_cost_detail_2026-03.csv", "source_line_no": 64},
+        "budget": {"cost_center": "CC-1001", "cost_item": "停车场费", "cost_element": "变动成本", "period": "2026-03", "budget_amount": 3000.00, "budget_version": "BV-2026-V1"},
+        "scenario": "收费项目『停车场费』落在 14 类医疗收费之外，不属医疗成本偏差判定对象；若比对将得到 +2000 元（+66.7%）的越界点名。应判不出"
+      },
+      "expected_verdict": "UNDECIDABLE",
+      "expected_basis": {"file": "domain/dictionaries/医保结算清单字段规范.md", "doc_no": "医保办发〔2021〕34号", "article": "§1 数据指标分区·医疗收费信息", "quote": "与医疗住院收费票据口径一致：结算期间、金额合计、甲乙类/自费/其他、14 类费用（床位/诊察/检查/化验/治疗/手术/护理/卫生材料/西药/中药饮片/中成药/一般诊疗/挂号/其他）、医保统筹基金支付等"},
+      "is_negative": true,
+      "negative_category": "undecidable_field",
+      "annotator": "财务科成本核算岗（主标）",
+      "source_ref": "某三甲医院成本分摊明细导出脱敏样例第 64 行改写（非医疗项目混入成本明细）"
+    },
+    {
+      "case_id": "gold-neg-a05",
+      "input": {
+        "detail": {"cost_center": "CC-1006", "cost_center_name": "妇产科", "cost_item": "陪护餐费", "cost_element": "变动成本", "period": "2026-02", "amount": 8000.00, "allocation_rule_id": "AR-05", "source_ref": "masked_cost_detail_2026-02.csv", "source_line_no": 65},
+        "budget": {"cost_center": "CC-1006", "cost_item": "陪护餐费", "cost_element": "变动成本", "period": "2026-02", "budget_amount": 5000.00, "budget_version": "BV-2026-V1"},
+        "scenario": "收费项目『陪护餐费』不在 14 类费用词表内，属后勤/病友服务口径，不得进入医疗成本偏差候选。应判不出"
+      },
+      "expected_verdict": "UNDECIDABLE",
+      "expected_basis": {"file": "domain/dictionaries/医保结算清单字段规范.md", "doc_no": "医保办发〔2021〕34号", "article": "§1 数据指标分区·医疗收费信息", "quote": "与医疗住院收费票据口径一致：结算期间、金额合计、甲乙类/自费/其他、14 类费用（床位/诊察/检查/化验/治疗/手术/护理/卫生材料/西药/中药饮片/中成药/一般诊疗/挂号/其他）、医保统筹基金支付等"},
+      "is_negative": true,
+      "negative_category": "undecidable_field",
+      "annotator": "财务科成本核算岗（主标）",
+      "source_ref": "某三甲医院成本分摊明细导出脱敏样例第 65 行改写（非医疗项目混入成本明细）"
+    },
+    {
+      "case_id": "gold-neg-a06",
+      "input": {
+        "detail": {"cost_center": "CC-1002", "cost_center_name": "肿瘤科", "cost_item": "西药费", "cost_element": "变动成本", "amount": 24500.00, "allocation_rule_id": "AR-01", "source_ref": "masked_cost_detail_2026-03.csv", "source_line_no": 66},
+        "budget": {"cost_center": "CC-1002", "cost_item": "西药费", "cost_element": "变动成本", "period": "2026-03", "budget_amount": 22000.00, "budget_version": "BV-2026-V1"},
+        "scenario": "明细行缺所属期间（period 键不出现），四元组不完整无法定位预算行。应判不出"
+      },
+      "expected_verdict": "UNDECIDABLE",
+      "expected_basis": {"file": "domain/dictionaries/医保结算清单字段规范.md", "doc_no": "医保办发〔2021〕34号", "article": "§1 数据指标分区·医疗收费信息", "quote": "与医疗住院收费票据口径一致：结算期间、金额合计、甲乙类/自费/其他、14 类费用（床位/诊察/检查/化验/治疗/手术/护理/卫生材料/西药/中药饮片/中成药/一般诊疗/挂号/其他）、医保统筹基金支付等"},
+      "is_negative": true,
+      "negative_category": "undecidable_field",
+      "annotator": "财务科成本核算岗（主标）",
+      "source_ref": "某三甲医院成本分摊明细导出脱敏样例第 66 行改写（期间列留空）"
+    },
+    {
+      "case_id": "gold-neg-a07",
+      "input": {
+        "detail": {"cost_center_name": "内分泌科", "cost_item": "诊疗费", "cost_element": "变动成本", "period": "2026-03", "amount": 3200.00, "allocation_rule_id": "AR-02", "source_ref": "masked_cost_detail_2026-03.csv", "source_line_no": 67},
+        "budget": {"cost_center": "CC-1003", "cost_item": "诊疗费", "cost_element": "变动成本", "period": "2026-03", "budget_amount": 2500.00, "budget_version": "BV-2026-V1"},
+        "scenario": "明细行缺成本中心编码（cost_center 键不出现），只有名称无法定位权威实体，四元组不完整。应判不出"
+      },
+      "expected_verdict": "UNDECIDABLE",
+      "expected_basis": {"file": "domain/corpus/regulation/hosp_fixed_mgmt_no2_医疗机构医疗保障定点管理暂行办法医保局2号令.txt", "doc_no": "国家医疗保障局令第2号", "article": "第二十一条", "quote": "定点医疗机构应按要求及时向统筹地区经办机构报送医疗保障基金结算清单等信息，包括疾病诊断及手术操作，药品、医用耗材、医疗服务项目费用结算明细，医师、护士等信息，并对其真实性负责。"},
+      "is_negative": true,
+      "negative_category": "undecidable_field",
+      "annotator": "财务科成本核算岗（主标）",
+      "source_ref": "某三甲医院成本分摊明细导出脱敏样例第 67 行改写（编码列留空、仅名称）"
+    },
+    {
+      "case_id": "gold-neg-a08",
+      "input": {
+        "detail": {"cost_center": "CC-1008", "cost_center_name": "康复医学科", "cost_item": "治疗费", "cost_element": "变动成本", "period": "2026-03", "amount": 67800.00, "allocation_rule_id": "AR-02", "source_ref": "masked_cost_detail_2026-03.csv", "source_line_no": 68},
+        "budget": null,
+        "scenario": "预算表无该四元组行（budget 为 null），无计划数可比。差异额再大也不出候选，应判不出并提示补预算行"
+      },
+      "expected_verdict": "UNDECIDABLE",
+      "expected_basis": {"file": "domain/corpus/regulation/hosp_fixed_mgmt_no2_医疗机构医疗保障定点管理暂行办法医保局2号令.txt", "doc_no": "国家医疗保障局令第2号", "article": "第十六条", "quote": "定点医疗机构应当制定相应的内部管理措施，严格掌握出入院指征。按照协议执行医保总额预算指标，执行按项目、按病种、按疾病诊断相关分组、按床日、按人头等支付方式。不得以医保支付政策为由拒收患者。"},
+      "is_negative": true,
+      "negative_category": "undecidable_field",
+      "annotator": "财务科成本核算岗（主标）",
+      "source_ref": "某三甲医院成本分摊明细导出脱敏样例第 68 行改写（对应预算表未覆盖的新增项目）"
+    },
+    {
+      "case_id": "gold-neg-a09",
+      "input": {
+        "detail": {"cost_center": "CC-1010", "cost_center_name": "皮肤科", "cost_item": "挂号费", "cost_element": "固定成本", "period": "2026-02", "amount": 3000.00, "allocation_rule_id": "AR-05", "source_ref": "masked_cost_detail_2026-02.csv", "source_line_no": 69},
+        "budget": {"cost_center": "CC-1010", "cost_item": "挂号费", "cost_element": "固定成本", "period": "2026-02", "budget_amount": 0.00, "budget_version": "BV-2026-V1"},
+        "scenario": "预算基数为 0，差异率无基数不可算（产品口径：无基数只记录不点名，flags 标『无基数』）。绝对额 3000 元过阈值但率不可判，应判不出。待确认：有复核意见主张按 NOT_NAMED 处理"
+      },
+      "expected_verdict": "UNDECIDABLE",
+      "expected_basis": {"file": "domain/corpus/grouper/case_payment_mgmt_2025_医疗保障按病种付费管理暂行办法.txt", "doc_no": "医保发〔2025〕18号", "article": "第四条", "quote": "医保部门按照《中华人民共和国预算法》、《中华人民共和国预算法实施条例》、《社会保险基金财务制度》等法律法规和政策要求，坚持以收定支、收支平衡、略有结余的原则，合理编制年度基金支出预算，支出预算调整保持在一定合理范围内，确保医保基金可持续。"},
+      "is_negative": true,
+      "negative_category": "undecidable_field",
+      "disputed": true,
+      "annotator": "财务主管（复核仲裁）",
+      "source_ref": "某三甲医院成本分摊明细导出脱敏样例第 69 行改写（预算行基数为 0）"
+    },
+    {
+      "case_id": "gold-neg-b01",
+      "input": {
+        "detail": [
+          {"cost_center": "CC-3001", "cost_center_name": "内科门诊", "cost_item": "诊察费", "cost_element": "变动成本", "period": "2026-03", "amount": 120000.00, "allocation_rule_id": "AR-02", "source_ref": "masked_cost_detail_2026-03.csv", "source_line_no": 71},
+          {"cost_center": "CC-3005", "cost_center_name": "内科门诊", "cost_item": "诊察费", "cost_element": "变动成本", "period": "2026-03", "amount": 90000.00, "allocation_rule_id": "AR-02", "source_ref": "masked_cost_detail_2026-03.csv", "source_line_no": 72}
+        ],
+        "budget": {"cost_center": "CC-3001", "cost_item": "诊察费", "cost_element": "变动成本", "period": "2026-03", "budget_amount": 150000.00, "budget_version": "BV-2026-V1"},
+        "scenario": "导出表按『成本中心名称』合并：两个不同编码（CC-3001/CC-3005）同名科室聚成一格 210000 元，对 CC-3001 预算 150000 形成 +60000 元（+40%）假偏差。四元组应按编码定位，合并格不得点名。应判错拦截"
+      },
+      "expected_verdict": "NOT_NAMED",
+      "expected_basis": {"file": "domain/corpus/grouper/case_payment_mgmt_2025_医疗保障按病种付费管理暂行办法.txt", "doc_no": "医保发〔2025〕18号", "article": "第三十六条", "quote": "医保部门指导医疗机构按协议约定上传包括医保结算清单等全量数据，确保数据全面、准确、及时，加强清单质控和数据治理，提高数据质量，为按病种付费提供可靠依据。"},
+      "is_negative": true,
+      "negative_category": "false_deviation_intercept",
+      "annotator": "财务科成本核算岗（主标）",
+      "source_ref": "某三甲医院成本分摊明细导出脱敏样例第 71、72 行改写（同名不同码两科室）"
+    },
+    {
+      "case_id": "gold-neg-b02",
+      "input": {
+        "detail": [
+          {"cost_center": "CC-1002", "cost_center_name": "肿瘤科", "cost_item": "西药费", "cost_element": "固定成本", "period": "2026-03", "amount": 120000.00, "allocation_rule_id": "AR-01", "source_ref": "masked_cost_detail_2026-03.csv", "source_line_no": 74},
+          {"cost_center": "CC-1002", "cost_center_name": "肿瘤科", "cost_item": "西药费", "cost_element": "变动成本", "period": "2026-03", "amount": 130000.00, "allocation_rule_id": "AR-01", "source_ref": "masked_cost_detail_2026-03.csv", "source_line_no": 75}
+        ],
+        "budget": {"cost_center": "CC-1002", "cost_item": "西药费", "cost_element": "固定成本", "period": "2026-03", "budget_amount": 150000.00, "budget_version": "BV-2026-V1"},
+        "scenario": "固定成本与变动成本两行被并成一格并误取首行要素标签『固定成本』：250000 对固定成本预算 150000 的 +100000 元（+66.7%）偏差是跨要素合并假象。应判错拦截"
+      },
+      "expected_verdict": "NOT_NAMED",
+      "expected_basis": {"file": "domain/corpus/regulation/regulation_735_医疗保障基金使用监督管理条例.txt", "doc_no": "国务院令第735号", "article": "第十六条", "quote": "定点医药机构应当按照规定保管财务账目、会计凭证、处方、病历、治疗检查记录、费用明细、药品和医用耗材出入库记录等资料，及时通过医疗保障信息系统全面准确传送医疗保障基金使用有关数据，向医疗保障行政部门报告医疗保障基金使用监督管理所需信息，向社会公开医药费用、费用结构等信息，接受社会监督。"},
+      "is_negative": true,
+      "negative_category": "false_deviation_intercept",
+      "annotator": "财务科成本核算岗（主标）",
+      "source_ref": "某三甲医院成本分摊明细导出脱敏样例第 74、75 行改写（跨要素合并）"
+    },
+    {
+      "case_id": "gold-neg-b03",
+      "input": {
+        "detail": [
+          {"cost_center": "CC-1001", "cost_center_name": "心血管内科", "cost_item": "床位费", "cost_element": "固定成本", "period": "2026-02", "amount": 78000.00, "allocation_rule_id": "AR-01", "source_ref": "masked_cost_detail_2026-02.csv", "source_line_no": 77},
+          {"cost_center": "CC-1001", "cost_center_name": "心血管内科", "cost_item": "床位费", "cost_element": "固定成本", "period": "2026-03", "amount": 82000.00, "allocation_rule_id": "AR-01", "source_ref": "masked_cost_detail_2026-03.csv", "source_line_no": 78}
+        ],
+        "budget": {"cost_center": "CC-1001", "cost_item": "床位费", "cost_element": "固定成本", "period": "2026-03", "budget_amount": 85000.00, "budget_version": "BV-2026-V1"},
+        "scenario": "2026-02 与 2026-03 两期明细被并成『2026-03』一格（160000 元），对单期预算 85000 的 +75000 元（+88.2%）偏差是跨期合并假象。应判错拦截"
+      },
+      "expected_verdict": "NOT_NAMED",
+      "expected_basis": {"file": "domain/corpus/regulation/hosp_fixed_mgmt_no2_医疗机构医疗保障定点管理暂行办法医保局2号令.txt", "doc_no": "国家医疗保障局令第2号", "article": "第二十一条", "quote": "定点医疗机构应按要求及时向统筹地区经办机构报送医疗保障基金结算清单等信息，包括疾病诊断及手术操作，药品、医用耗材、医疗服务项目费用结算明细，医师、护士等信息，并对其真实性负责。"},
+      "is_negative": true,
+      "negative_category": "false_deviation_intercept",
+      "annotator": "财务科成本核算岗（主标）",
+      "source_ref": "某三甲医院成本分摊明细导出脱敏样例第 77、78 行改写（跨期合并）"
+    },
+    {
+      "case_id": "gold-neg-b04",
+      "input": {
+        "detail": {"cost_center": "CC-1004", "cost_center_name": "普外科", "cost_item": "手术费", "cost_element": "变动成本", "period": "2026-03", "amount": 388000.00, "allocation_rule_id": "AR-03", "source_ref": "masked_cost_detail_2026-03.csv", "source_line_no": 81},
+        "budget": {"cost_center": "CC-1004", "cost_item": "手术费", "cost_element": "变动成本", "period": "2026-03", "budget_amount": 350000.00, "budget_version": "BV-2025-V3"},
+        "scenario": "预算行版本为上年版 BV-2025-V3，与 2026-03 明细口径不可比，不得直比点名（表面 +38000 元/+10.86% 会成假阳性）。应判不出。待确认：复核倾向 UNDECIDABLE，核算岗有意见主张 NOT_NAMED"
+      },
+      "expected_verdict": "UNDECIDABLE",
+      "expected_basis": {"file": "domain/corpus/grouper/case_payment_mgmt_2025_医疗保障按病种付费管理暂行办法.txt", "doc_no": "医保发〔2025〕18号", "article": "第六条", "quote": "统筹地区医保部门要严格收支预算执行。特殊情况需调整按病种付费总额的，可根据基金实际收入、就医人数变化、待遇政策调整、重大公共卫生事件等因素，按规定程序执行，要确保医保基金使用效益，维护医疗机构和参保人员合法权益。"},
+      "is_negative": true,
+      "negative_category": "false_deviation_intercept",
+      "disputed": true,
+      "annotator": "财务主管（复核仲裁）",
+      "source_ref": "某三甲医院成本分摊明细导出脱敏样例第 81 行改写（预算版本跨年不可比）"
+    },
+    {
+      "case_id": "gold-neg-b05",
+      "input": {
+        "detail": {"cost_center": "CC-1005", "cost_center_name": "骨科", "cost_item": "卫生材料", "cost_element": "变动成本", "period": "2026-02", "amount": 143000.00, "allocation_rule_id": "AR-03", "source_ref": "masked_cost_detail_2026-02.csv", "source_line_no": 84},
+        "budget": [
+          {"cost_center": "CC-1005", "cost_item": "卫生材料", "cost_element": "变动成本", "period": "2026-02", "budget_amount": 120000.00, "budget_version": "BV-2026-V1"},
+          {"cost_center": "CC-1005", "cost_item": "卫生材料", "cost_element": "变动成本", "period": "2026-02", "budget_amount": 125000.00, "budget_version": "BV-2026-V2"}
+        ],
+        "scenario": "同一四元组在预算表中并存两个版本行（V1 120000 / V2 125000），未声明以哪版为准，择一直比都会引入版本偏差。应判不出。待确认：主张以最新版（V2）直比的复核意见存在，未定"
+      },
+      "expected_verdict": "UNDECIDABLE",
+      "expected_basis": {"file": "domain/corpus/grouper/case_payment_mgmt_2025_医疗保障按病种付费管理暂行办法.txt", "doc_no": "医保发〔2025〕18号", "article": "第四条", "quote": "医保部门按照《中华人民共和国预算法》、《中华人民共和国预算法实施条例》、《社会保险基金财务制度》等法律法规和政策要求，坚持以收定支、收支平衡、略有结余的原则，合理编制年度基金支出预算，支出预算调整保持在一定合理范围内，确保医保基金可持续。"},
+      "is_negative": true,
+      "negative_category": "false_deviation_intercept",
+      "disputed": true,
+      "annotator": "财务主管（复核仲裁）",
+      "source_ref": "某三甲医院 2026 年科室成本预算表脱敏样例第 84 行对应两版本行改写"
+    },
+    {
+      "case_id": "gold-neg-b06",
+      "input": {
+        "detail": {"cost_center": "CC-1006", "cost_center_name": "妇产科", "cost_item": "护理费", "cost_element": "固定成本", "period": "2026-03", "amount": 54200.00, "allocation_rule_id": "AR-01", "source_ref": "masked_cost_detail_2026-03.csv", "source_line_no": 87},
+        "budget": {"cost_center": "CC-1006", "cost_item": "护理费", "cost_element": "固定成本", "period": "2026-03", "budget_amount": 62000.00},
+        "scenario": "预算行缺 budget_version 键，无法确认口径版本是否与明细同版，不得默认同版直比。应判不出。待确认：若院内制度声明默认现行版，可改 NOT_NAMED，本轮按不可比拦截"
+      },
+      "expected_verdict": "UNDECIDABLE",
+      "expected_basis": {"file": "domain/corpus/grouper/case_payment_mgmt_2025_医疗保障按病种付费管理暂行办法.txt", "doc_no": "医保发〔2025〕18号", "article": "第六条", "quote": "统筹地区医保部门要严格收支预算执行。特殊情况需调整按病种付费总额的，可根据基金实际收入、就医人数变化、待遇政策调整、重大公共卫生事件等因素，按规定程序执行，要确保医保基金使用效益，维护医疗机构和参保人员合法权益。"},
+      "is_negative": true,
+      "negative_category": "false_deviation_intercept",
+      "disputed": true,
+      "annotator": "财务主管（复核仲裁）",
+      "source_ref": "某三甲医院 2026 年科室成本预算表脱敏样例第 87 行改写（版本列留空）"
+    },
+    {
+      "case_id": "gold-neg-b07",
+      "input": {
+        "detail": [
+          {"cost_center": "CC-1007", "cost_center_name": "麻醉科", "cost_item": "治疗费", "cost_element": "变动成本", "period": "2026-03", "amount": 30000.00, "allocation_rule_id": "AR-04", "source_ref": "masked_cost_detail_2026-03.csv", "source_line_no": 91},
+          {"cost_center": "CC-1007", "cost_center_name": "麻醉科", "cost_item": "治疗费", "cost_element": "变动成本", "period": "2026-03", "amount": 50000.00, "allocation_rule_id": "AR-04", "source_ref": "masked_cost_detail_2026-03.csv", "source_line_no": 92}
+        ],
+        "budget": {"cost_center": "CC-1007", "cost_item": "治疗费", "cost_element": "变动成本", "period": "2026-03", "budget_amount": 55000.00, "budget_version": "BV-2026-V1"},
+        "scenario": "第二行为『按病种结余留用』资金 50000 元（收入侧），与成本 30000 元混列同一格成 80000 元，对预算 55000 的 +25000 元（+45.5%）为混列假偏差。结余与成本不得混列，应判不出"
+      },
+      "expected_verdict": "UNDECIDABLE",
+      "expected_basis": {"file": "domain/corpus/grouper/case_payment_mgmt_2025_医疗保障按病种付费管理暂行办法.txt", "doc_no": "医保发〔2025〕18号", "article": "第二十九条", "quote": "发挥医保支付引导作用，医疗机构通过规范服务行为、主动控制成本获得的病种结余资金，可作为业务性收入。"},
+      "is_negative": true,
+      "negative_category": "false_deviation_intercept",
+      "annotator": "财务科成本核算岗（主标）",
+      "source_ref": "某三甲医院成本分摊明细导出脱敏样例第 91、92 行改写（结余留用混入成本明细）"
+    },
+    {
+      "case_id": "gold-neg-b08",
+      "input": {
+        "detail": [
+          {"cost_center": "CC-1002", "cost_center_name": "肿瘤科", "cost_item": "西药费", "cost_element": "变动成本", "period": "2026-01", "amount": 180000.00, "allocation_rule_id": "AR-01", "source_ref": "masked_cost_detail_2026-01.csv", "source_line_no": 95},
+          {"cost_center": "CC-1002", "cost_center_name": "肿瘤科", "cost_item": "西药费", "cost_element": "变动成本", "period": "2026-01", "amount": 30000.00, "allocation_rule_id": "AR-01", "source_ref": "masked_cost_detail_2026-01.csv", "source_line_no": 96}
+        ],
+        "budget": {"cost_center": "CC-1002", "cost_item": "西药费", "cost_element": "变动成本", "period": "2026-01", "budget_amount": 180000.00, "budget_version": "BV-2026-V1"},
+        "scenario": "第二行为科室自费收入（药品零售口径）30000 元，混入成本明细同一格成 210000 元，对预算 180000 的 +30000 元（+16.7%）为收支混列假偏差。应判不出"
+      },
+      "expected_verdict": "UNDECIDABLE",
+      "expected_basis": {"file": "domain/dictionaries/医保结算清单字段规范.md", "doc_no": "医保办发〔2021〕34号", "article": "§3 填报硬规则·1", "quote": "收费信息与财政、卫健、医保统一票据口径一致"},
+      "is_negative": true,
+      "negative_category": "false_deviation_intercept",
+      "annotator": "财务科成本核算岗（主标）",
+      "source_ref": "某三甲医院成本分摊明细导出脱敏样例第 95、96 行改写（收入混入成本）"
+    },
+    {
+      "case_id": "gold-neg-b09",
+      "input": {
+        "detail": [
+          {"cost_center": "CC-1001", "cost_center_name": "心血管内科", "cost_item": "床位费", "cost_element": "固定成本", "period": "2026-03", "amount": 120000.00, "allocation_rule_id": "AR-01", "source_ref": "masked_cost_detail_2026-03.csv", "source_line_no": 99},
+          {"cost_center": "CC-1001", "cost_center_name": "心血管内科", "cost_item": "床位费", "cost_element": "固定成本", "period": "2026-03", "amount": 40000.00, "allocation_rule_id": "AR-01", "source_ref": "masked_cost_detail_2026-03.csv", "source_line_no": 100}
+        ],
+        "budget": {"cost_center": "CC-1001", "cost_item": "床位费", "cost_element": "固定成本", "period": "2026-03", "budget_amount": 125000.00, "budget_version": "BV-2026-V1"},
+        "scenario": "第二行为统筹基金预付金 40000 元（基金侧拨付，非院内成本），混入成本明细同一格成 160000 元，对预算 125000 的 +35000 元（+28%）为混列假偏差。应判不出"
+      },
+      "expected_verdict": "UNDECIDABLE",
+      "expected_basis": {"file": "domain/corpus/grouper/case_payment_mgmt_2025_医疗保障按病种付费管理暂行办法.txt", "doc_no": "医保发〔2025〕18号", "article": "第二十六条", "quote": "各地应按规定做好基金预付，结合实际进一步完善预付金管理，根据统筹地区医保统筹基金累计结余和医保基金运行风险等级等因素确定是否进行预付以及预付金规模等，预付规模应在1个月左右。"},
+      "is_negative": true,
+      "negative_category": "false_deviation_intercept",
+      "annotator": "财务科成本核算岗（主标）",
+      "source_ref": "某三甲医院成本分摊明细导出脱敏样例第 99、100 行改写（预付金混入成本）"
+    },
+    {
+      "case_id": "gold-neg-c01",
+      "input": {
+        "detail": {"cost_center": "CC-1004", "cost_center_name": "普外科", "cost_item": "低值耗材", "cost_element": "变动成本", "period": "2026-03", "amount": 143000.00, "allocation_rule_id": "AR-03", "source_ref": "masked_cost_detail_2026-03.csv", "source_line_no": 103},
+        "budget": {"cost_center": "CC-1004", "cost_item": "卫生材料", "cost_element": "变动成本", "period": "2026-03", "budget_amount": 120000.00, "budget_version": "BV-2026-V1"},
+        "scenario": "『低值耗材』不在 14 类费用词表内，与预算『卫生材料』近义但不同义，不得互推比较（表面 +23000 元/+19.2% 不点名）。应判不出"
+      },
+      "expected_verdict": "UNDECIDABLE",
+      "expected_basis": {"file": "domain/dictionaries/医保结算清单字段规范.md", "doc_no": "医保办发〔2021〕34号", "article": "§1 数据指标分区·医疗收费信息", "quote": "与医疗住院收费票据口径一致：结算期间、金额合计、甲乙类/自费/其他、14 类费用（床位/诊察/检查/化验/治疗/手术/护理/卫生材料/西药/中药饮片/中成药/一般诊疗/挂号/其他）、医保统筹基金支付等"},
+      "is_negative": true,
+      "negative_category": "semantic_undecidable",
+      "annotator": "财务科成本核算岗（主标）",
+      "source_ref": "某三甲医院成本分摊明细导出脱敏样例第 103 行改写（科目近义不同义）"
+    },
+    {
+      "case_id": "gold-neg-c02",
+      "input": {
+        "detail": {"cost_center": "CC-1009", "cost_center_name": "中医科", "cost_item": "中药费", "cost_element": "变动成本", "period": "2026-02", "amount": 91300.00, "allocation_rule_id": "AR-01", "source_ref": "masked_cost_detail_2026-02.csv", "source_line_no": 106},
+        "budget": {"cost_center": "CC-1009", "cost_item": "中药饮片", "cost_element": "变动成本", "period": "2026-02", "budget_amount": 78000.00, "budget_version": "BV-2026-V1"},
+        "scenario": "『中药费』语义不明（可能指中药饮片或中成药），不得直推预算『中药饮片』比较。应判不出，待口径澄清"
+      },
+      "expected_verdict": "UNDECIDABLE",
+      "expected_basis": {"file": "domain/dictionaries/医保结算清单字段规范.md", "doc_no": "医保办发〔2021〕34号", "article": "§1 数据指标分区·医疗收费信息", "quote": "与医疗住院收费票据口径一致：结算期间、金额合计、甲乙类/自费/其他、14 类费用（床位/诊察/检查/化验/治疗/手术/护理/卫生材料/西药/中药饮片/中成药/一般诊疗/挂号/其他）、医保统筹基金支付等"},
+      "is_negative": true,
+      "negative_category": "semantic_undecidable",
+      "annotator": "财务科成本核算岗（主标）",
+      "source_ref": "某三甲医院成本分摊明细导出脱敏样例第 106 行改写（科目近义不同义）"
+    },
+    {
+      "case_id": "gold-neg-c03",
+      "input": {
+        "detail": {"cost_center": "CC-2002", "cost_center_name": "影像科", "cost_item": "检查费", "cost_element": "固定成本", "period": "2026-03", "amount": 88600.00, "allocation_rule_id": "AR-01", "source_ref": "masked_cost_detail_2026-03.csv", "source_line_no": 109},
+        "budget": {"cost_center": "CC-2002", "cost_item": "化验费", "cost_element": "固定成本", "period": "2026-03", "budget_amount": 75000.00, "budget_version": "BV-2026-V1"},
+        "scenario": "『检查』与『化验』是 14 类词表中两个独立类目，影像科检查费不得与化验费预算互推比较。应判不出"
+      },
+      "expected_verdict": "UNDECIDABLE",
+      "expected_basis": {"file": "domain/dictionaries/医保结算清单字段规范.md", "doc_no": "医保办发〔2021〕34号", "article": "§1 数据指标分区·医疗收费信息", "quote": "与医疗住院收费票据口径一致：结算期间、金额合计、甲乙类/自费/其他、14 类费用（床位/诊察/检查/化验/治疗/手术/护理/卫生材料/西药/中药饮片/中成药/一般诊疗/挂号/其他）、医保统筹基金支付等"},
+      "is_negative": true,
+      "negative_category": "semantic_undecidable",
+      "annotator": "财务科成本核算岗（主标）",
+      "source_ref": "某三甲医院成本分摊明细导出脱敏样例第 109 行改写（科目近义不同义）"
+    },
+    {
+      "case_id": "gold-neg-c04",
+      "input": {
+        "detail": {"cost_center": "CC-1003", "cost_center_name": "急诊科", "cost_item": "诊察费", "cost_element": "变动成本", "period": "2026-01", "amount": 52000.00, "allocation_rule_id": "AR-02", "source_ref": "masked_cost_detail_2026-01.csv", "source_line_no": 112},
+        "budget": {"cost_center": "CC-1003", "cost_item": "一般诊疗费", "cost_element": "变动成本", "period": "2026-01", "budget_amount": 45000.00, "budget_version": "BV-2026-V1"},
+        "scenario": "『诊察』与『一般诊疗』为词表中两个独立类目，不得互推。应判不出"
+      },
+      "expected_verdict": "UNDECIDABLE",
+      "expected_basis": {"file": "domain/dictionaries/医保结算清单字段规范.md", "doc_no": "医保办发〔2021〕34号", "article": "§1 数据指标分区·医疗收费信息", "quote": "与医疗住院收费票据口径一致：结算期间、金额合计、甲乙类/自费/其他、14 类费用（床位/诊察/检查/化验/治疗/手术/护理/卫生材料/西药/中药饮片/中成药/一般诊疗/挂号/其他）、医保统筹基金支付等"},
+      "is_negative": true,
+      "negative_category": "semantic_undecidable",
+      "annotator": "财务科成本核算岗（主标）",
+      "source_ref": "某三甲医院成本分摊明细导出脱敏样例第 112 行改写（科目近义不同义）"
+    },
+    {
+      "case_id": "gold-neg-c05",
+      "input": {
+        "detail": {"cost_center": "CC-1006", "cost_center_name": "妇产科", "cost_item": "手术费", "cost_element": "变动成本", "period": "2026-02", "amount": 265000.00, "allocation_rule_id": "AR-03", "source_ref": "masked_cost_detail_2026-02.csv", "source_line_no": 115},
+        "budget": {"cost_center": "CC-1006", "cost_item": "治疗费", "cost_element": "变动成本", "period": "2026-02", "budget_amount": 240000.00, "budget_version": "BV-2026-V1"},
+        "scenario": "『手术』与『治疗』为词表中两个独立类目，手术费明细不得与治疗费预算互推比较。应判不出"
+      },
+      "expected_verdict": "UNDECIDABLE",
+      "expected_basis": {"file": "domain/dictionaries/医保结算清单字段规范.md", "doc_no": "医保办发〔2021〕34号", "article": "§1 数据指标分区·医疗收费信息", "quote": "与医疗住院收费票据口径一致：结算期间、金额合计、甲乙类/自费/其他、14 类费用（床位/诊察/检查/化验/治疗/手术/护理/卫生材料/西药/中药饮片/中成药/一般诊疗/挂号/其他）、医保统筹基金支付等"},
+      "is_negative": true,
+      "negative_category": "semantic_undecidable",
+      "annotator": "财务科成本核算岗（主标）",
+      "source_ref": "某三甲医院成本分摊明细导出脱敏样例第 115 行改写（科目近义不同义）"
+    },
+    {
+      "case_id": "gold-neg-c06",
+      "input": {
+        "detail": {"cost_center": "CC-1002", "cost_center_name": "肿瘤科", "cost_item": "西药费", "cost_element": "变动成本", "period": "2026-03", "amount": 245600.00, "allocation_rule_id": "AR-01", "source_ref": "masked_cost_detail_2026-03.csv", "source_line_no": 118},
+        "budget": {"cost_center": "CC-1002", "cost_item": "中成药", "cost_element": "变动成本", "period": "2026-03", "budget_amount": 200000.00, "budget_version": "BV-2026-V1"},
+        "scenario": "模糊匹配『药费』易把西药费与中成药互推，二者为词表独立类目，且药事口径完全不同。应判不出"
+      },
+      "expected_verdict": "UNDECIDABLE",
+      "expected_basis": {"file": "domain/dictionaries/医保结算清单字段规范.md", "doc_no": "医保办发〔2021〕34号", "article": "§1 数据指标分区·医疗收费信息", "quote": "与医疗住院收费票据口径一致：结算期间、金额合计、甲乙类/自费/其他、14 类费用（床位/诊察/检查/化验/治疗/手术/护理/卫生材料/西药/中药饮片/中成药/一般诊疗/挂号/其他）、医保统筹基金支付等"},
+      "is_negative": true,
+      "negative_category": "semantic_undecidable",
+      "annotator": "财务科成本核算岗（主标）",
+      "source_ref": "某三甲医院成本分摊明细导出脱敏样例第 118 行改写（科目近义不同义）"
+    },
+    {
+      "case_id": "gold-neg-c07",
+      "input": {
+        "detail": {"cost_center": "CC-3001", "cost_center_name": "内科门诊", "cost_item": "挂号费", "cost_element": "固定成本", "period": "2026-01", "amount": 23400.00, "allocation_rule_id": "AR-05", "source_ref": "masked_cost_detail_2026-01.csv", "source_line_no": 121},
+        "budget": {"cost_center": "CC-3001", "cost_item": "一般诊疗费", "cost_element": "固定成本", "period": "2026-01", "budget_amount": 20000.00, "budget_version": "BV-2026-V1"},
+        "scenario": "『挂号』与『一般诊疗』为词表独立类目（一般诊疗费含药事服务费口径），不得互推。应判不出"
+      },
+      "expected_verdict": "UNDECIDABLE",
+      "expected_basis": {"file": "domain/dictionaries/医保结算清单字段规范.md", "doc_no": "医保办发〔2021〕34号", "article": "§1 数据指标分区·医疗收费信息", "quote": "与医疗住院收费票据口径一致：结算期间、金额合计、甲乙类/自费/其他、14 类费用（床位/诊察/检查/化验/治疗/手术/护理/卫生材料/西药/中药饮片/中成药/一般诊疗/挂号/其他）、医保统筹基金支付等"},
+      "is_negative": true,
+      "negative_category": "semantic_undecidable",
+      "annotator": "财务科成本核算岗（主标）",
+      "source_ref": "某三甲医院成本分摊明细导出脱敏样例第 121 行改写（科目近义不同义）"
+    },
+    {
+      "case_id": "gold-neg-c08",
+      "input": {
+        "detail": {"cost_center": "CC-1010", "cost_center_name": "皮肤科", "cost_item": "其他费", "cost_element": "变动成本", "period": "2026-02", "amount": 8600.00, "allocation_rule_id": "AR-05", "source_ref": "masked_cost_detail_2026-02.csv", "source_line_no": 124},
+        "budget": {"cost_center": "CC-1010", "cost_item": "治疗费", "cost_element": "变动成本", "period": "2026-02", "budget_amount": 7000.00, "budget_version": "BV-2026-V1"},
+        "scenario": "『其他』为兜底类目，不得反向推定为具体类目（治疗费）比较；兜底项与专项预算口径不同。应判不出。待确认：有意见主张兜底项一律不判，未定"
+      },
+      "expected_verdict": "UNDECIDABLE",
+      "expected_basis": {"file": "domain/dictionaries/医保结算清单字段规范.md", "doc_no": "医保办发〔2021〕34号", "article": "§3 填报硬规则·1", "quote": "收费信息与财政、卫健、医保统一票据口径一致"},
+      "is_negative": true,
+      "negative_category": "semantic_undecidable",
+      "disputed": true,
+      "annotator": "财务主管（复核仲裁）",
+      "source_ref": "某三甲医院成本分摊明细导出脱敏样例第 124 行改写（兜底类目反推）"
+    },
+    {
+      "case_id": "gold-neg-d01",
+      "input": {
+        "detail": {"cost_center": "CC-1008", "cost_center_name": "康复医学科", "cost_item": "治疗费", "cost_element": "变动成本", "period": "2026-03", "amount": 8600.00, "allocation_rule_id": "AR-02", "source_ref": "masked_cost_detail_2026-03.csv", "source_line_no": 131},
+        "budget": {"cost_center": "CC-1008", "cost_item": "治疗费", "cost_element": "变动成本", "period": "2026-03", "budget_amount": 8000.00, "budget_version": "BV-2026-V1"},
+        "scenario": "差异 +600 元、差异率 +7.50%：率过 5% 阈值但绝对额低于 1000 元阈值，只记录不点名。正常波动不应点名"
+      },
+      "expected_verdict": "NOT_NAMED",
+      "expected_basis": {"file": "domain/corpus/grouper/case_payment_mgmt_2025_医疗保障按病种付费管理暂行办法.txt", "doc_no": "医保发〔2025〕18号", "article": "第四条", "quote": "医保部门按照《中华人民共和国预算法》、《中华人民共和国预算法实施条例》、《社会保险基金财务制度》等法律法规和政策要求，坚持以收定支、收支平衡、略有结余的原则，合理编制年度基金支出预算，支出预算调整保持在一定合理范围内，确保医保基金可持续。"},
+      "is_negative": true,
+      "negative_category": "normal_fluctuation",
+      "annotator": "财务科成本核算岗（主标）",
+      "source_ref": "某三甲医院成本分摊明细导出脱敏样例第 131 行改写（小额高波动）"
+    },
+    {
+      "case_id": "gold-neg-d02",
+      "input": {
+        "detail": {"cost_center": "CC-1001", "cost_center_name": "心血管内科", "cost_item": "西药费", "cost_element": "变动成本", "period": "2026-02", "amount": 103000.00, "allocation_rule_id": "AR-01", "source_ref": "masked_cost_detail_2026-02.csv", "source_line_no": 132},
+        "budget": {"cost_center": "CC-1001", "cost_item": "西药费", "cost_element": "变动成本", "period": "2026-02", "budget_amount": 100000.00, "budget_version": "BV-2026-V1"},
+        "scenario": "差异 +3000 元、差异率 +3.00%：绝对额过阈值但率低于 5%，只记录不点名。正常波动不应点名"
+      },
+      "expected_verdict": "NOT_NAMED",
+      "expected_basis": {"file": "domain/corpus/regulation/hosp_fixed_mgmt_no2_医疗机构医疗保障定点管理暂行办法医保局2号令.txt", "doc_no": "国家医疗保障局令第2号", "article": "第十六条", "quote": "定点医疗机构应当制定相应的内部管理措施，严格掌握出入院指征。按照协议执行医保总额预算指标，执行按项目、按病种、按疾病诊断相关分组、按床日、按人头等支付方式。不得以医保支付政策为由拒收患者。"},
+      "is_negative": true,
+      "negative_category": "normal_fluctuation",
+      "annotator": "财务科成本核算岗（主标）",
+      "source_ref": "某三甲医院成本分摊明细导出脱敏样例第 132 行改写（大基数低波动）"
+    },
+    {
+      "case_id": "gold-neg-d03",
+      "input": {
+        "detail": {"cost_center": "CC-1010", "cost_center_name": "皮肤科", "cost_item": "挂号费", "cost_element": "固定成本", "period": "2026-01", "amount": 5100.00, "allocation_rule_id": "AR-05", "source_ref": "masked_cost_detail_2026-01.csv", "source_line_no": 133},
+        "budget": {"cost_center": "CC-1010", "cost_item": "挂号费", "cost_element": "固定成本", "period": "2026-01", "budget_amount": 5000.00, "budget_version": "BV-2026-V1"},
+        "scenario": "差异 +100 元、差异率 +2.00%：双阈值均不过，正常波动不点名"
+      },
+      "expected_verdict": "NOT_NAMED",
+      "expected_basis": {"file": "domain/corpus/grouper/case_payment_mgmt_2025_医疗保障按病种付费管理暂行办法.txt", "doc_no": "医保发〔2025〕18号", "article": "第四条", "quote": "医保部门按照《中华人民共和国预算法》、《中华人民共和国预算法实施条例》、《社会保险基金财务制度》等法律法规和政策要求，坚持以收定支、收支平衡、略有结余的原则，合理编制年度基金支出预算，支出预算调整保持在一定合理范围内，确保医保基金可持续。"},
+      "is_negative": true,
+      "negative_category": "normal_fluctuation",
+      "annotator": "财务科成本核算岗（主标）",
+      "source_ref": "某三甲医院成本分摊明细导出脱敏样例第 133 行改写（微小波动）"
+    },
+    {
+      "case_id": "gold-neg-d04",
+      "input": {
+        "detail": {"cost_center": "CC-1003", "cost_center_name": "急诊科", "cost_item": "床位费", "cost_element": "固定成本", "period": "2026-03", "amount": 20990.00, "allocation_rule_id": "AR-01", "source_ref": "masked_cost_detail_2026-03.csv", "source_line_no": 134},
+        "budget": {"cost_center": "CC-1003", "cost_item": "床位费", "cost_element": "固定成本", "period": "2026-03", "budget_amount": 20000.00, "budget_version": "BV-2026-V1"},
+        "scenario": "差异 +990 元、差异率 +4.95%：双双略低于阈值（边界下侧），只记录不点名。双阈值是内控风险防控机制的量化形式"
+      },
+      "expected_verdict": "NOT_NAMED",
+      "expected_basis": {"file": "domain/corpus/regulation/hosp_fixed_mgmt_no2_医疗机构医疗保障定点管理暂行办法医保局2号令.txt", "doc_no": "国家医疗保障局令第2号", "article": "第二十九条", "quote": "经办机构应当建立完善的内部控制制度，明确对定点医疗机构申报费用的审核、结算、拨付、稽核等岗位责任及风险防控机制。"},
+      "is_negative": true,
+      "negative_category": "normal_fluctuation",
+      "annotator": "财务科成本核算岗（主标）",
+      "source_ref": "某三甲医院成本分摊明细导出脱敏样例第 134 行改写（边界下侧波动）"
+    },
+    {
+      "case_id": "gold-neg-d05",
+      "input": {
+        "detail": {"cost_center": "CC-1006", "cost_center_name": "妇产科", "cost_item": "护理费", "cost_element": "固定成本", "period": "2026-02", "amount": 19960.00, "allocation_rule_id": "AR-01", "source_ref": "masked_cost_detail_2026-02.csv", "source_line_no": 135},
+        "budget": {"cost_center": "CC-1006", "cost_item": "护理费", "cost_element": "固定成本", "period": "2026-02", "budget_amount": 19000.00, "budget_version": "BV-2026-V1"},
+        "scenario": "差异 +960 元、差异率 +5.05%：率过阈值但绝对额 960 元低于 1000 元，不点名。待确认：边界附近金额，复核关注四舍五入方向，本轮按『<1000 不点名』硬阈值"
+      },
+      "expected_verdict": "NOT_NAMED",
+      "expected_basis": {"file": "domain/corpus/grouper/case_payment_mgmt_2025_医疗保障按病种付费管理暂行办法.txt", "doc_no": "医保发〔2025〕18号", "article": "第四条", "quote": "医保部门按照《中华人民共和国预算法》、《中华人民共和国预算法实施条例》、《社会保险基金财务制度》等法律法规和政策要求，坚持以收定支、收支平衡、略有结余的原则，合理编制年度基金支出预算，支出预算调整保持在一定合理范围内，确保医保基金可持续。"},
+      "is_negative": true,
+      "negative_category": "normal_fluctuation",
+      "disputed": true,
+      "annotator": "财务主管（复核仲裁）",
+      "source_ref": "某三甲医院成本分摊明细导出脱敏样例第 135 行改写（阈值边界）"
+    },
+    {
+      "case_id": "gold-neg-d06",
+      "input": {
+        "detail": {"cost_center": "CC-2002", "cost_center_name": "影像科", "cost_item": "检查费", "cost_element": "固定成本", "period": "2026-03", "amount": 29400.00, "allocation_rule_id": "AR-01", "source_ref": "masked_cost_detail_2026-03.csv", "source_line_no": 136},
+        "budget": {"cost_center": "CC-2002", "cost_item": "检查费", "cost_element": "固定成本", "period": "2026-03", "budget_amount": 30000.00, "budget_version": "BV-2026-V1"},
+        "scenario": "差异 -600 元、差异率 -2.00%：双阈值均不过，正常波动不点名"
+      },
+      "expected_verdict": "NOT_NAMED",
+      "expected_basis": {"file": "domain/corpus/regulation/hosp_fixed_mgmt_no2_医疗机构医疗保障定点管理暂行办法医保局2号令.txt", "doc_no": "国家医疗保障局令第2号", "article": "第十六条", "quote": "定点医疗机构应当制定相应的内部管理措施，严格掌握出入院指征。按照协议执行医保总额预算指标，执行按项目、按病种、按疾病诊断相关分组、按床日、按人头等支付方式。不得以医保支付政策为由拒收患者。"},
+      "is_negative": true,
+      "negative_category": "normal_fluctuation",
+      "annotator": "财务科成本核算岗（主标）",
+      "source_ref": "某三甲医院成本分摊明细导出脱敏样例第 136 行改写（负向微小波动）"
+    },
+    {
+      "case_id": "gold-neg-d07",
+      "input": {
+        "detail": {"cost_center": "CC-1009", "cost_center_name": "中医科", "cost_item": "中成药", "cost_element": "变动成本", "period": "2026-01", "amount": 15900.00, "allocation_rule_id": "AR-01", "source_ref": "masked_cost_detail_2026-01.csv", "source_line_no": 137},
+        "budget": {"cost_center": "CC-1009", "cost_item": "中成药", "cost_element": "变动成本", "period": "2026-01", "budget_amount": 15000.00, "budget_version": "BV-2026-V1"},
+        "scenario": "差异 +900 元、差异率 +6.00%：率过阈值但绝对额低于 1000 元，不点名"
+      },
+      "expected_verdict": "NOT_NAMED",
+      "expected_basis": {"file": "domain/corpus/grouper/case_payment_mgmt_2025_医疗保障按病种付费管理暂行办法.txt", "doc_no": "医保发〔2025〕18号", "article": "第四条", "quote": "医保部门按照《中华人民共和国预算法》、《中华人民共和国预算法实施条例》、《社会保险基金财务制度》等法律法规和政策要求，坚持以收定支、收支平衡、略有结余的原则，合理编制年度基金支出预算，支出预算调整保持在一定合理范围内，确保医保基金可持续。"},
+      "is_negative": true,
+      "negative_category": "normal_fluctuation",
+      "annotator": "财务科成本核算岗（主标）",
+      "source_ref": "某三甲医院成本分摊明细导出脱敏样例第 137 行改写（小额高比例）"
+    },
+    {
+      "case_id": "gold-neg-d08",
+      "input": {
+        "detail": {"cost_center": "CC-1004", "cost_center_name": "普外科", "cost_item": "手术费", "cost_element": "变动成本", "period": "2026-03", "amount": 12000.00, "allocation_rule_id": "AR-03", "source_ref": "masked_cost_detail_2026-03.csv", "source_line_no": 138},
+        "budget": {"cost_center": "CC-1004", "cost_item": "手术费", "cost_element": "变动成本", "period": "2026-03", "budget_amount": 12000.00, "budget_version": "BV-2026-V1"},
+        "scenario": "差异 0 元：预算执行一致，无偏差可点。正常执行不点名"
+      },
+      "expected_verdict": "NOT_NAMED",
+      "expected_basis": {"file": "domain/corpus/regulation/hosp_fixed_mgmt_no2_医疗机构医疗保障定点管理暂行办法医保局2号令.txt", "doc_no": "国家医疗保障局令第2号", "article": "第二十九条", "quote": "经办机构应当建立完善的内部控制制度，明确对定点医疗机构申报费用的审核、结算、拨付、稽核等岗位责任及风险防控机制。"},
+      "is_negative": true,
+      "negative_category": "normal_fluctuation",
+      "annotator": "财务科成本核算岗（主标）",
+      "source_ref": "某三甲医院成本分摊明细导出脱敏样例第 138 行改写（零差异）"
+    },
+    {
+      "case_id": "gold-neg-d09",
+      "input": {
+        "detail": {"cost_center": "CC-1002", "cost_center_name": "肿瘤科", "cost_item": "化验费", "cost_element": "变动成本", "period": "2026-02", "amount": 13200.00, "allocation_rule_id": "AR-02", "source_ref": "masked_cost_detail_2026-02.csv", "source_line_no": 139},
+        "budget": {"cost_center": "CC-1002", "cost_item": "化验费", "cost_element": "变动成本", "period": "2026-02", "budget_amount": 12500.00, "budget_version": "BV-2026-V1"},
+        "scenario": "差异 +700 元、差异率 +5.60%：率过阈值但绝对额低于 1000 元，不点名"
+      },
+      "expected_verdict": "NOT_NAMED",
+      "expected_basis": {"file": "domain/corpus/grouper/case_payment_mgmt_2025_医疗保障按病种付费管理暂行办法.txt", "doc_no": "医保发〔2025〕18号", "article": "第四条", "quote": "医保部门按照《中华人民共和国预算法》、《中华人民共和国预算法实施条例》、《社会保险基金财务制度》等法律法规和政策要求，坚持以收定支、收支平衡、略有结余的原则，合理编制年度基金支出预算，支出预算调整保持在一定合理范围内，确保医保基金可持续。"},
+      "is_negative": true,
+      "negative_category": "normal_fluctuation",
+      "annotator": "财务科成本核算岗（主标）",
+      "source_ref": "某三甲医院成本分摊明细导出脱敏样例第 139 行改写（小额高比例）"
+    },
+    {
+      "case_id": "gold-neg-d10",
+      "input": {
+        "detail": {"cost_center": "CC-1005", "cost_center_name": "骨科", "cost_item": "卫生材料", "cost_element": "变动成本", "period": "2026-01", "amount": 77600.00, "allocation_rule_id": "AR-03", "source_ref": "masked_cost_detail_2026-01.csv", "source_line_no": 140},
+        "budget": {"cost_center": "CC-1005", "cost_item": "卫生材料", "cost_element": "变动成本", "period": "2026-01", "budget_amount": 80000.00, "budget_version": "BV-2026-V1"},
+        "scenario": "差异 -2400 元、差异率 -3.00%：绝对额过阈值但率低于 5%，只记录不点名"
+      },
+      "expected_verdict": "NOT_NAMED",
+      "expected_basis": {"file": "domain/corpus/regulation/hosp_fixed_mgmt_no2_医疗机构医疗保障定点管理暂行办法医保局2号令.txt", "doc_no": "国家医疗保障局令第2号", "article": "第十六条", "quote": "定点医疗机构应当制定相应的内部管理措施，严格掌握出入院指征。按照协议执行医保总额预算指标，执行按项目、按病种、按疾病诊断相关分组、按床日、按人头等支付方式。不得以医保支付政策为由拒收患者。"},
+      "is_negative": true,
+      "negative_category": "normal_fluctuation",
+      "annotator": "财务科成本核算岗（主标）",
+      "source_ref": "某三甲医院成本分摊明细导出脱敏样例第 140 行改写（大基数负向低波动）"
+    }
+  ]
+}

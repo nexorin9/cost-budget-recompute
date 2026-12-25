@@ -1,0 +1,6 @@
+成本明细导出（三路径对拍样例）,,,,,,
+cost_center,cost_center_name,cost_item,cost_element,period,amount,allocation_rule_id
+CC-1001,心血管内科,床位费,固定成本,2026-03,158000.00,AR-01
+CC-1002,肿瘤科,西药费,变动成本,202603,"1,234.56",AR-02
+CC-1003,急诊科,诊疗费,,2026-03,32000.00,AR-03
+CC-1004,𠮷付Department,检查费,变动成本,2026-03,5000.00,AR-04

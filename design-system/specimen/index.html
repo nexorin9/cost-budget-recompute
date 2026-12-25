@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<!--
+  令牌样张页：把 tokens.css 的取值真实渲染一遍，供评审与截图取证用。
+  - 只引用 var(--…)，不写任何裸色值 / 裸字号（dogfood 令牌层）
+  - 表格数据取自真实批次产物 out/verdicts.csv（costreview-core slice 产出）
+  - 这是「令牌层」样张，不是产品主屏；产品主屏截图见 docs/screenshots/ 的主屏系列
+-->
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>设计令牌样张 · 成本预算复算系统</title>
+<link rel="stylesheet" href="../../tokens.css">
+<style>
+  body { padding: var(--space-6); }
+  .page { max-width: var(--content-max-width); margin: 0 auto; }
+  h1 { font-size: var(--font-size-2xl); line-height: var(--line-height-tight); margin: 0 0 var(--space-2); }
+  h2 { font-size: var(--font-size-lg); margin: var(--space-6) 0 var(--space-3); padding-bottom: var(--space-2); border-bottom: var(--hairline) solid var(--color-border); }
+  .sub { color: var(--color-text-secondary); font-size: var(--font-size-sm); margin: 0; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(232px, 1fr)); gap: var(--space-3); }
+  .swatch { background: var(--color-bg-card); border: var(--hairline) solid var(--color-border); border-radius: var(--radius-lg); box-shadow: var(--shadow-1); overflow: hidden; }
+  .swatch .chip { height: 56px; }
+  .swatch .body { padding: var(--space-3); }
+  .swatch .name { font-family: var(--font-mono); font-size: var(--font-size-xs); color: var(--color-text-secondary); }
+  .swatch .use { font-size: var(--font-size-sm); margin-top: var(--space-1); }
+  .swatch .ratio { font-size: var(--font-size-2xs); color: var(--color-text-secondary); margin-top: var(--space-1); font-variant-numeric: var(--font-variant-numeric); }
+  .ramp { display: flex; flex-direction: column; gap: var(--space-2); }
+  .ramp .row { display: flex; align-items: baseline; gap: var(--space-3); border-bottom: var(--hairline) solid var(--color-border); padding-bottom: var(--space-2); }
+  .ramp .tag { font-family: var(--font-mono); font-size: var(--font-size-xs); color: var(--color-text-secondary); width: 168px; flex: none; }
+  .ramp .sample { color: var(--color-text-primary); }
+  .spaces { display: flex; align-items: flex-end; gap: var(--space-3); }
+  .spaces div { display: flex; flex-direction: column; align-items: center; gap: var(--space-1); }
+  .spaces .bar { background: var(--color-primary); border-radius: var(--radius-sm); height: 40px; }
+  .spaces .cap { font-family: var(--font-mono); font-size: var(--font-size-2xs); color: var(--color-text-secondary); }
+  .states { display: flex; flex-wrap: wrap; gap: var(--space-3); align-items: center; }
+  .btn { font-family: var(--font-sans); font-size: var(--font-size-base); font-weight: var(--font-weight-medium);
+         padding: 0 var(--space-4); height: var(--control-height-md); border-radius: var(--radius-md);
+         border: var(--hairline) solid transparent; cursor: pointer;
+         transition: transform var(--dur-1) var(--ease-move), background-color var(--dur-2) var(--ease-move); }
+  .btn-primary { background: var(--color-primary); color: var(--color-on-primary); }
+  .btn-primary:hover { background: var(--color-primary-hover); }
+  .btn-primary:active { background: var(--color-primary-active); transform: translateY(1px); box-shadow: var(--shadow-1); }
+  .btn-primary:focus-visible { outline: var(--focus-ring-width) solid var(--color-ring); outline-offset: var(--focus-ring-offset); }
+  .btn-secondary { background: var(--color-bg-card); color: var(--color-primary); border-color: var(--color-border-strong); }
+  .btn-secondary:hover { background: var(--color-primary-soft); }
+  .btn[disabled] { background: var(--color-bg-subtle); color: var(--color-text-placeholder); cursor: not-allowed; }
+  .btn-loading { background: var(--color-primary); color: var(--color-on-primary); opacity: .72; }
+  table { width: 100%; border-collapse: collapse; background: var(--color-bg-card);
+          border: var(--hairline) solid var(--color-border); border-radius: var(--radius-lg); overflow: hidden; }
+  thead th { position: sticky; top: 0; background: var(--color-bg-subtle); text-align: left;
+             font-size: var(--font-size-xs); font-weight: var(--font-weight-semibold); color: var(--color-text-secondary);
+             height: var(--table-header-height); padding: 0 var(--space-3); border-bottom: var(--hairline) solid var(--color-border); }
+  tbody td { height: var(--row-height); padding: 0 var(--space-3); font-size: var(--font-size-sm);
+             border-bottom: var(--hairline) solid var(--color-border); }
+  tbody tr:hover { background: var(--color-bg-subtle); }
+  tbody tr.selected { background: var(--color-primary-soft); box-shadow: inset 3px 0 0 var(--color-primary); }
+  td.num, th.num { text-align: right; font-variant-numeric: var(--font-variant-numeric); }
+  .over { color: var(--color-accent-strong); font-weight: var(--font-weight-medium); }
+  .badge { display: inline-flex; align-items: center; gap: var(--space-1); padding: 0 var(--space-2);
+           height: 22px; border-radius: var(--radius-sm); font-size: var(--font-size-xs); }
+  .badge-accent { background: var(--color-accent-soft); color: var(--color-accent-strong); }
+  .badge-success { background: var(--color-success-soft); color: var(--color-success); }
+  .badge-warning { background: var(--color-warning-soft); color: var(--color-warning); }
+  .badge-danger { background: var(--color-danger-soft); color: var(--color-danger); }
+  .badge-degraded { background: var(--color-degraded-soft); color: var(--color-degraded); }
+  .handle { font-family: var(--font-mono); font-size: var(--font-size-2xs); color: var(--color-primary);
+            background: var(--color-primary-soft); border-radius: var(--radius-sm); padding: 0 var(--space-1); }
+  .icon { width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width: 2; flex: none; }
+  .note { color: var(--color-text-secondary); font-size: var(--font-size-sm); margin-top: var(--space-2); }
+  .card { background: var(--color-bg-card); border: var(--hairline) solid var(--color-border); border-radius: var(--radius-lg);
+          box-shadow: var(--shadow-1); padding: var(--space-4); }
+</style>
+</head>
+<body>
+<div class="page">
+  <h1>设计令牌样张 · 成本预算复算系统</h1>
+  <p class="sub">本页只引用 <code>tokens.css</code> 里的 <code>var(--…)</code>，不含任何裸色值与裸字号；表格数据取自真实批次产物 <code>out/verdicts.csv</code>。</p>
+
+  <h2>一、语义色与中性层</h2>
+  <div class="grid">
+    <div class="swatch">
+      <div class="chip" style="background: var(--color-primary)"></div>
+      <div class="body"><div class="name">--color-primary</div><div class="use">主按钮、选中态、焦点环、说明性文字</div><div class="ratio">对比 5.04:1</div></div>
+    </div>
+    <div class="swatch">
+      <div class="chip" style="background: var(--color-accent)"></div>
+      <div class="body"><div class="name">--color-accent</div><div class="use">差异 / 超支的图形标记，不作 CTA</div><div class="ratio">对比 3.19:1</div></div>
+    </div>
+    <div class="swatch">
+      <div class="chip" style="background: var(--color-accent-strong)"></div>
+      <div class="body"><div class="name">--color-accent-strong</div><div class="use">超支与差异的文字（表格数值列）</div><div class="ratio">对比 5.51:1</div></div>
+    </div>
+    <div class="swatch">
+      <div class="chip" style="background: var(--color-success)"></div>
+      <div class="body"><div class="name">--color-success</div><div class="use">已提交、复算一致、校验通过</div><div class="ratio">对比 5.69:1</div></div>
+    </div>
+    <div class="swatch">
+      <div class="chip" style="background: var(--color-warning)"></div>
+      <div class="body"><div class="name">--color-warning</div><div class="use">待人工确认、临界、部分成功</div><div class="ratio">对比 5.43:1</div></div>
+    </div>
+    <div class="swatch">
+      <div class="chip" style="background: var(--color-danger)"></div>
+      <div class="body"><div class="name">--color-danger</div><div class="use">失败、拒发、整批拒收、可重投</div><div class="ratio">对比 6.57:1</div></div>
+    </div>
+    <div class="swatch">
+      <div class="chip" style="background: var(--color-degraded)"></div>
+      <div class="body"><div class="name">--color-degraded</div><div class="use">降级产物（模型不可达，走确定性模板）</div><div class="ratio">对比 4.76:1</div></div>
+    </div>
+    <div class="swatch">
+      <div class="chip" style="background: var(--color-bg-page); border-bottom: var(--hairline) solid var(--color-border)"></div>
+      <div class="body"><div class="name">--color-bg-page</div><div class="use">页面底 #F7F8F8，靠 hairline 分层不靠大色块</div><div class="ratio">正文对比 13.75:1</div></div>
+    </div>
+  </div>
+
+  <h2>二、字号阶梯（基数 14）</h2>
+  <div class="ramp">
+    <div class="row"><span class="tag">--font-size-3xl · 32px</span><span class="sample" style="font-size: var(--font-size-3xl); line-height: var(--line-height-figure)">本期总额 ¥1,284,530.00</span></div>
+    <div class="row"><span class="tag">--font-size-2xl · 26px</span><span class="sample" style="font-size: var(--font-size-2xl)">2026-03 成本偏差复盘</span></div>
+    <div class="row"><span class="tag">--font-size-xl · 20px</span><span class="sample" style="font-size: var(--font-size-xl)">偏差候选（3 条）</span></div>
+    <div class="row"><span class="tag">--font-size-lg · 16px</span><span class="sample" style="font-size: var(--font-size-lg)">心血管内科 · 床位费</span></div>
+    <div class="row"><span class="tag">--font-size-base · 14px</span><span class="sample" style="font-size: var(--font-size-base)">正文：本月实际 16,250.00 元，超出预算 15,000.00 元，差异 1,250.00 元。</span></div>
+    <div class="row"><span class="tag">--font-size-sm · 13px</span><span class="sample" style="font-size: var(--font-size-sm)">表格正文：来源 成本明细第 4、5 行</span></div>
+    <div class="row"><span class="tag">--font-size-xs · 12px</span><span class="sample" style="font-size: var(--font-size-xs); color: var(--color-text-secondary)">表头与辅助说明：预算版本 V2026.03</span></div>
+    <div class="row"><span class="tag">--font-size-2xs · 11px</span><span class="sample" style="font-size: var(--font-size-2xs); color: var(--color-text-secondary)">辅助标记：单位 元</span></div>
+  </div>
+
+  <h2>三、间距栅格（4 为基数，8 为主格）</h2>
+  <div class="spaces">
+    <div><div class="bar" style="width: var(--space-1)"></div><span class="cap">1 · 4px</span></div>
+    <div><div class="bar" style="width: var(--space-2)"></div><span class="cap">2 · 8px</span></div>
+    <div><div class="bar" style="width: var(--space-3)"></div><span class="cap">3 · 12px</span></div>
+    <div><div class="bar" style="width: var(--space-4)"></div><span class="cap">4 · 16px</span></div>
+    <div><div class="bar" style="width: var(--space-5)"></div><span class="cap">5 · 20px</span></div>
+    <div><div class="bar" style="width: var(--space-6)"></div><span class="cap">6 · 24px</span></div>
+    <div><div class="bar" style="width: var(--space-8)"></div><span class="cap">8 · 32px</span></div>
+    <div><div class="bar" style="width: var(--space-10)"></div><span class="cap">10 · 40px</span></div>
+  </div>
+
+  <h2>四、按钮七态</h2>
+  <div class="states">
+    <button class="btn btn-primary">默认</button>
+    <button class="btn btn-primary" style="background: var(--color-primary-hover)">悬停</button>
+    <button class="btn btn-primary" style="background: var(--color-primary-active); transform: translateY(1px); box-shadow: var(--shadow-1)">按下</button>
+    <button class="btn btn-primary" style="outline: var(--focus-ring-width) solid var(--color-ring); outline-offset: var(--focus-ring-offset)">焦点可见</button>
+    <button class="btn btn-secondary">次要</button>
+    <button class="btn" disabled>禁用</button>
+    <button class="btn btn-loading">加载中…</button>
+  </div>
+  <p class="note">按下位移 1px + 阴影收紧（120ms）；悬停底色过渡 180ms；焦点环 2px + 2px 偏移，禁止 outline: none 了事。</p>
+
+  <h2>五、状态徽章（颜色不单独承载含义，图标与文字同在）</h2>
+  <div class="states">
+    <span class="badge badge-success"><svg class="icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m16 9-5.5 5.5L8 12"/></svg>已提交</span>
+    <span class="badge badge-degraded"><svg class="icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg>降级产物（无模型）</span>
+    <span class="badge badge-warning"><svg class="icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>待确认 · 2 条</span>
+    <span class="badge badge-danger"><svg class="icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 8v4"/><path d="M12 16h.01"/></svg>失败 · 可重投</span>
+    <span class="badge badge-accent"><svg class="icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 7h6v6"/><path d="m22 7-8.5 8.5-5-5L2 17"/></svg>超支</span>
+    <span class="badge" style="background: var(--color-bg-subtle); color: var(--color-text-secondary)">口径不可比</span>
+  </div>
+
+  <h2>六、差异表样张（真实批次产物 out/verdicts.csv）</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>成本中心</th><th>收费项目</th><th>成本要素</th><th>期间</th>
+        <th class="num">实际金额</th><th class="num">预算金额</th><th class="num">差异额</th><th class="num">差异率</th>
+        <th>证据句柄</th><th>判定</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr class="selected">
+        <td>CC-1001</td><td>床位费</td><td>固定成本</td><td>2026-03</td>
+        <td class="num">16,250.00</td><td class="num">15,000.00</td><td class="num over">+1,250.00</td><td class="num over">8.3333%</td>
+        <td><span class="handle">ccr:f7aa842669c785aa6f02e0f4</span></td>
+        <td><span class="badge badge-accent">超支</span></td>
+      </tr>
+      <tr>
+        <td>CC-1001</td><td>诊疗费</td><td>变动成本</td><td>2026-03</td>
+        <td class="num">18,900.50</td><td class="num">20,000.00</td><td class="num">-1,099.50</td><td class="num">-5.4975%</td>
+        <td><span class="handle">ccr:6a3fdf3c1e28842450a5de3e</span></td>
+        <td><span class="badge" style="background: var(--color-bg-subtle); color: var(--color-text-secondary)">低于预算</span></td>
+      </tr>
+      <tr>
+        <td>CC-1002</td><td>西药费</td><td>变动成本</td><td>2026-03</td>
+        <td class="num">24,500.00</td><td class="num">30,000.00</td><td class="num">-5,500.00</td><td class="num">-18.3333%</td>
+        <td><span class="handle">ccr:4b530c98dfba986f7d97aa64</span></td>
+        <td><span class="badge" style="background: var(--color-bg-subtle); color: var(--color-text-secondary)">低于预算</span></td>
+      </tr>
+    </tbody>
+  </table>
+  <p class="note">表头粘性固定、首列冻结、数值列右对齐且 <code>font-variant-numeric: tabular-nums</code>；超支行只加左侧标记条，不整行铺色。</p>
+</div>
+</body>
+</html>

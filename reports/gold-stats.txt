@@ -1,0 +1,35 @@
+金标准夹具自检报告（tests/gold/cases.json）
+========================================================
+仓库根（domain 资产层定位）：C:\Agent-CFRS4
+金标准文件：C:\Agent-CFRS4\projects\round_135_20261124_174235\cost-budget-recompute\tests\gold\cases.json
+
+总例数：68
+正例（NAMED）：32
+负例：36（占比 52.9%）
+
+三态分布：
+  NAMED: 32
+  NOT_NAMED: 13
+  UNDECIDABLE: 23
+
+四类负样本分布：
+  undecidable_field（应判不出（字段缺失/金额非数/14 类之外/无预算行/基数为 0））: 9
+  false_deviation_intercept（应判错拦截（跨口径合并/版本不可比/结余与收入混列））: 9
+  semantic_undecidable（语义型应判不出（科目名近义不同义））: 8
+  normal_fluctuation（正常波动不应点名（双阈值未同时满足））: 10
+
+disputed（争议待确认）计数：6
+
+校验项：
+  [通过] 例数 ≥ 60 —— 总例数 68
+  [通过] 正例 ≥ 30 —— 正例 32
+  [通过] 负样本占比 ≥ 50% —— 负样本 36/68 = 52.9%
+  [通过] 字段校验全过 —— 错误 0 条
+  [通过] 负样本「undecidable_field」≥ 7 —— 9 例
+  [通过] 负样本「false_deviation_intercept」≥ 7 —— 9 例
+  [通过] 负样本「semantic_undecidable」≥ 7 —— 8 例
+  [通过] 负样本「normal_fluctuation」≥ 7 —— 10 例
+
+字段/依据错误：无（每例字段齐全；expected_basis.file 全部命中 domain/ 真实文件；quote 全部可在原文摘录到）
+
+结论：全部通过（退出码 0）

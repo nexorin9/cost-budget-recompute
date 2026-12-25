@@ -1,0 +1,9 @@
+{
+  "detail_rows": 99012,
+  "cells": 2976,
+  "consistency_numerator": 2976,
+  "consistency_denominator": 2976,
+  "consistency_rate": 1,
+  "all_consistent": true,
+  "elapsed_ms": 482
+}

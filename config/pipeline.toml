@@ -1,0 +1,48 @@
+# 成本预算复算系统 · 门控与压缩链配置
+#
+# 语义照搬源产品 config 口径（github_ref/headroom/crates/headroom-core/src/transforms/
+# pipeline/config.rs 的 BloatConfigs / OrchestratorConfig / PipelineConfig），
+# 估计器判据换院内域。两处必须改（见 plan.md「交付方案选择」）：
+#   - ccr.DEFAULT_CAPACITY 1000（源为会话内 payload 条数）→ 本产品按【行数】设计（task 5）；
+#   - ccr.DEFAULT_TTL 1800s（源为会话滑窗）→ 拉长到以天计，滑窗语义不变（task 5）。
+#
+# 运行期热更新（task 41）：财务岗在托盘菜单 / 设置面板直接改这里的阈值，不重启生效；
+# 每次修改记旧值 / 新值 / 时间 / 操作者进台账。批次处理中改阈值不改本批口径，只影响下一批。
+
+# 门控与压缩链全局参数（源产品 config 口径）
+[gate]
+# 重排目标比：压缩后期望保留的上下文比例
+reformat_target_ratio = 0.5
+# 冗余门控主阈值：估计冗余比 ≥ 此值才进压缩链（分形态阈值见 [bloat.*]，未单独配置时回退此值）
+bloat_threshold = 0.5
+# 回退兜底比：重排后比例仍高于此值且冗余比 > 0 → 触发兜底压缩（源 pipeline/mod.rs:144-146 语义）
+offload_fallback_ratio = 0.85
+# 抽样规模：冗余估计的抽样行数上限（0 = 全量）
+sample_size = 100
+# 唯一性权重与优先级稀释权重（源产品 offload 评分的两维加权）
+uniqueness_weight = 0.5
+priority_dilution_weight = 0.5
+
+# 分形态冗余估计器阈值与权重（判据相互独立，各占一个小节）
+[bloat.detail_csv]
+# 成本明细 CSV：重复明细行占比 + 关键字段空值率，取较大者 ≥ threshold 命中
+threshold = 0.5
+
+[bloat.budget_xlsx]
+# 预算表 xlsx：重复科目行占比 + 全空列占比，取较大者 ≥ threshold 命中
+threshold = 0.5
+
+[bloat.variance_note]
+# 科室差异说明：长文本段占比 + 近似重复段落占比，取较大者 ≥ threshold 命中
+threshold = 0.5
+# 长文本段阈值（UTF-8 字节数），超过即计为超长段
+long_paragraph_bytes = 256
+
+# 原文库 ccr 容量与滑窗（task 5 消费；此处先落配置位，语义见 plan.md）
+[ccr]
+# 容量按【行数】上限（源产品按 payload 条数，本产品改为行数）
+max_rows = 100000
+# TTL 以天计（源产品 1800s 会话滑窗 → 拉长到 30 天），滑窗语义保留
+ttl_days = 30
+# 绝对上限倍数（源 DEFAULT_MAX_LIFETIME_MULTIPLIER=8 保留）
+max_lifetime_multiplier = 8

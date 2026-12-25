@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>成本预算复算系统</title>
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="app.css">
+</head>
+<body class="page">
+
+<!-- 内联图标精灵：全部来自 design-system/icons/（Lucide，ISC），由 scripts/build_ui_sprite.py 生成 -->
+<svg class="sprite" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
+<!-- sprite:start -->
+  <symbol id="icon-table-2" viewBox="0 0 24 24">
+<path d="M3 9h18" />
+  <path d="M9 3v18" />
+  <rect x="3" y="3" width="18" height="18" rx="2" />
+  </symbol>
+  <symbol id="icon-building-2" viewBox="0 0 24 24">
+<path d="M10 12h4" />
+  <path d="M10 8h4" />
+  <path d="M14 21v-3a2 2 0 0 0-4 0v3" />
+  <path d="M6 10H4a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-2" />
+  <path d="M6 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16" />
+  </symbol>
+  <symbol id="icon-layers" viewBox="0 0 24 24">
+<path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z" />
+  <path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12" />
+  <path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17" />
+  </symbol>
+  <symbol id="icon-coins" viewBox="0 0 24 24">
+<path d="M13.744 17.736a6 6 0 1 1-7.48-7.48" />
+  <path d="M15 6h1v4" />
+  <path d="m6.134 14.768.866-.5 2 3.464" />
+  <circle cx="16" cy="8" r="6" />
+  </symbol>
+  <symbol id="icon-percent" viewBox="0 0 24 24">
+<line x1="19" x2="5" y1="5" y2="19" />
+  <circle cx="6.5" cy="6.5" r="2.5" />
+  <circle cx="17.5" cy="17.5" r="2.5" />
+  </symbol>
+  <symbol id="icon-link-2" viewBox="0 0 24 24">
+<path d="M9 17H7A5 5 0 0 1 7 7h2" />
+  <path d="M15 7h2a5 5 0 1 1 0 10h-2" />
+  <line x1="8" x2="16" y1="12" y2="12" />
+  </symbol>
+  <symbol id="icon-search" viewBox="0 0 24 24">
+<path d="m21 21-4.34-4.34" />
+  <circle cx="11" cy="11" r="8" />
+  </symbol>
+  <symbol id="icon-filter" viewBox="0 0 24 24">
+<path d="M10 20a1 1 0 0 0 .553.895l2 1A1 1 0 0 0 14 21v-7a2 2 0 0 1 .517-1.341L21.74 4.67A1 1 0 0 0 21 3H3a1 1 0 0 0-.742 1.67l7.225 7.989A2 2 0 0 1 10 14z" />
+  </symbol>
+  <symbol id="icon-inbox" viewBox="0 0 24 24">
+<polyline points="22 12 16 12 14 15 10 15 8 12 2 12" />
+  <path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z" />
+  </symbol>
+  <symbol id="icon-folder-open" viewBox="0 0 24 24">
+<path d="m6 14 1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2" />
+  </symbol>
+  <symbol id="icon-refresh-cw" viewBox="0 0 24 24">
+<path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8" />
+  <path d="M21 3v5h-5" />
+  <path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16" />
+  <path d="M8 16H3v5" />
+  </symbol>
+  <symbol id="icon-settings-2" viewBox="0 0 24 24">
+<path d="M14 17H5" />
+  <path d="M19 7h-9" />
+  <circle cx="17" cy="17" r="3" />
+  <circle cx="7" cy="7" r="3" />
+  </symbol>
+  <symbol id="icon-panel-right" viewBox="0 0 24 24">
+<rect width="18" height="18" x="3" y="3" rx="2" />
+  <path d="M15 3v18" />
+  </symbol>
+  <symbol id="icon-x" viewBox="0 0 24 24">
+<path d="M18 6 6 18" />
+  <path d="m6 6 12 12" />
+  </symbol>
+  <symbol id="icon-send" viewBox="0 0 24 24">
+<path d="M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z" />
+  <path d="m21.854 2.147-10.94 10.939" />
+  </symbol>
+  <symbol id="icon-download" viewBox="0 0 24 24">
+<path d="M12 15V3" />
+  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+  <path d="m7 10 5 5 5-5" />
+  </symbol>
+  <symbol id="icon-loader-circle" viewBox="0 0 24 24">
+<path d="M21 12a9 9 0 1 1-6.219-8.56" />
+  </symbol>
+  <symbol id="icon-circle-check" viewBox="0 0 24 24">
+<circle cx="12" cy="12" r="10" />
+  <path d="m16 9-5.5 5.5L8 12" />
+  </symbol>
+  <symbol id="icon-circle-alert" viewBox="0 0 24 24">
+<circle cx="12" cy="12" r="10" />
+  <line x1="12" x2="12" y1="8" y2="12" />
+  <line x1="12" x2="12.01" y1="16" y2="16" />
+  </symbol>
+  <symbol id="icon-triangle-alert" viewBox="0 0 24 24">
+<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3" />
+  <path d="M12 9v4" />
+  <path d="M12 17h.01" />
+  </symbol>
+  <symbol id="icon-circle-slash" viewBox="0 0 24 24">
+<circle cx="12" cy="12" r="10" />
+  <line x1="9" x2="15" y1="15" y2="9" />
+  </symbol>
+  <symbol id="icon-trending-up" viewBox="0 0 24 24">
+<path d="M16 7h6v6" />
+  <path d="m22 7-8.5 8.5-5-5L2 17" />
+  </symbol>
+  <symbol id="icon-trending-down" viewBox="0 0 24 24">
+<path d="M16 17h6v-6" />
+  <path d="m22 17-8.5-8.5-5 5L2 7" />
+  </symbol>
+  <symbol id="icon-file-spreadsheet" viewBox="0 0 24 24">
+<path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z" />
+  <path d="M14 2v5a1 1 0 0 0 1 1h5" />
+  <path d="M8 13h2" />
+  <path d="M14 13h2" />
+  <path d="M8 17h2" />
+  <path d="M14 17h2" />
+  </symbol>
+<!-- sprite:end -->
+</svg>
+
+<div class="app" id="app" data-state="ready" data-drawer="closed">
+
+  <!-- ══════════ 一区：顶栏摘要数字（配角，安静无边框） ══════════ -->
+  <header class="topbar">
+    <div class="topbar__lead">
+      <span class="topbar__mark"><svg class="icon" aria-hidden="true"><use href="#icon-table-2"></use></svg></span>
+      <div class="topbar__titles">
+        <h1 class="topbar__title">成本偏差复盘</h1>
+        <p class="topbar__meta" id="batch-meta">批次 — · 期间 — · 预算版本 —</p>
+      </div>
+    </div>
+
+    <dl class="summary" id="summary" aria-label="本批摘要">
+      <div class="summary__item">
+        <dt class="summary__label">本期总额</dt>
+        <dd class="summary__value num" id="sum-total">—</dd>
+      </div>
+      <div class="summary__item">
+        <dt class="summary__label">偏差条目</dt>
+        <dd class="summary__value num" id="sum-count">—</dd>
+      </div>
+      <div class="summary__item">
+        <dt class="summary__label">复算一致率</dt>
+        <dd class="summary__value num" id="sum-consistency">—</dd>
+      </div>
+      <div class="summary__item">
+        <dt class="summary__label">待勾选</dt>
+        <dd class="summary__value num" id="sum-pending">—</dd>
+      </div>
+    </dl>
+
+    <div class="topbar__actions">
+      <label class="batch-picker">
+        <span class="sr-only">选择批次</span>
+        <select class="batch-picker__select" id="batch-select" title="切换批次（台账中的全部批次）"></select>
+      </label>
+      <span class="tray-badge" title="托盘角标：待复核批数">
+        <svg class="icon" aria-hidden="true"><use href="#icon-layers"></use></svg>
+        <span id="tray-count">待复核 0 批</span>
+      </span>
+      <button class="btn btn--ghost" type="button" id="btn-open-inbox">
+        <svg class="icon" aria-hidden="true"><use href="#icon-inbox"></use></svg>
+        打开投递目录
+      </button>
+      <button class="btn btn--ghost" type="button" id="btn-start">
+        <svg class="icon" aria-hidden="true"><use href="#icon-refresh-cw"></use></svg>
+        立即起批
+      </button>
+      <button class="btn btn--icon" type="button" id="btn-settings" aria-label="设置">
+        <svg class="icon" aria-hidden="true"><use href="#icon-settings-2"></use></svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- ══════════ 二区：差异表（主角区） ══════════ -->
+  <main class="workbench" id="workbench">
+
+    <section class="panel panel--table" aria-labelledby="variance-title">
+      <div class="panel__head">
+        <h2 class="panel__title" id="variance-title">
+          <svg class="icon" aria-hidden="true"><use href="#icon-table-2"></use></svg>
+          偏差候选
+        </h2>
+        <div class="panel__tools">
+          <label class="field">
+            <svg class="icon" aria-hidden="true"><use href="#icon-search"></use></svg>
+            <span class="sr-only">按科室、成本项或期间检索</span>
+            <input class="field__input" type="search" id="filter-text" placeholder="科室 / 成本项 / 期间">
+          </label>
+          <button class="btn btn--ghost" type="button" id="btn-filter">
+            <svg class="icon" aria-hidden="true"><use href="#icon-filter"></use></svg>
+            筛选
+          </button>
+          <span class="panel__count" id="row-count">—</span>
+        </div>
+      </div>
+
+      <div class="table-wrap" id="table-wrap">
+        <table class="vtable" id="variance-table">
+          <caption class="sr-only">本批次成本偏差候选，金额与差异率可点开证据句柄回查原始明细行</caption>
+          <thead>
+            <tr>
+              <th scope="col" class="col-check"><span class="sr-only">勾选</span></th>
+              <th scope="col" class="col-center">成本中心</th>
+              <th scope="col" class="col-item">收费项目</th>
+              <th scope="col" class="col-element">成本要素</th>
+              <th scope="col" class="col-period">期间</th>
+              <th scope="col" class="num">实际金额</th>
+              <th scope="col" class="num">预算金额</th>
+              <th scope="col" class="num">差异额</th>
+              <th scope="col" class="num">差异率</th>
+              <th scope="col" class="col-handle">证据句柄</th>
+            </tr>
+          </thead>
+          <tbody id="variance-body"></tbody>
+        </table>
+
+        <!-- 加载态：骨架行，不引动画库 -->
+        <div class="state-layer state-layer--loading state-loading" id="state-loading" hidden aria-hidden="true">
+          <p class="state-loading__title">
+            <svg class="icon" aria-hidden="true"><use href="#icon-loader-circle"></use></svg>
+            处理中
+          </p>
+          <p class="state-loading__meta">已处理 <span class="num" id="loading-done">0</span> / <span class="num" id="loading-total">0</span> 条明细</p>
+          <div class="skeleton-rows" id="skeleton-rows" aria-hidden="true"></div>
+          <button class="btn btn--ghost" type="button" id="btn-cancel">取消本批</button>
+        </div>
+
+        <!-- 空态：给下一步动作，不给一张空白页 -->
+        <div class="state-layer state-layer--empty state-empty" id="state-empty" hidden aria-hidden="true">
+          <svg class="icon state__icon" aria-hidden="true"><use href="#icon-inbox"></use></svg>
+          <p class="state-empty__title">把明细、预算表与差异说明放进 <code>cost-inbox/</code>，下一批会自动开始</p>
+          <p class="state-empty__meta">本工具常驻托盘，文件落地即被拾取成批，不需要点按。</p>
+          <button class="btn btn--primary" type="button" id="btn-open-inbox-empty">
+            <svg class="icon" aria-hidden="true"><use href="#icon-folder-open"></use></svg>
+            打开投递目录
+          </button>
+        </div>
+
+        <!-- 错态：给实际表头与脏数据入口，不写「查询失败」 -->
+        <div class="state-layer state-layer--error state-error" id="state-error" hidden aria-hidden="true">
+          <svg class="icon state__icon" aria-hidden="true"><use href="#icon-circle-alert"></use></svg>
+          <p class="state-error__title" id="error-title">本批明细整批拒收</p>
+          <p class="state-error__meta" id="error-detail">—</p>
+          <div class="state-error__headers">
+            <span class="state-error__headers-label">实际读到的表头前 5 列</span>
+            <code id="error-headers">—</code>
+          </div>
+          <button class="btn btn--ghost" type="button" id="btn-view-dirty">
+            <svg class="icon" aria-hidden="true"><use href="#icon-file-spreadsheet"></use></svg>
+            查看前 5 行脏数据
+          </button>
+        </div>
+      </div>
+
+      <!-- 分页脚：超过一页才出现（粘性表头 + 分页，避免千行平铺塌屏） -->
+      <div class="panel__foot" id="table-foot" hidden>
+        <span class="panel__foot-info num" id="pager-info">—</span>
+        <div class="pager">
+          <button class="btn btn--ghost btn--sm" type="button" id="btn-page-prev">上一页</button>
+          <button class="btn btn--ghost btn--sm" type="button" id="btn-page-next">下一页</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══════════ 三区：右侧证据抽屉（点句柄才滑出） ══════════ -->
+    <aside class="drawer" id="drawer" aria-label="证据抽屉" aria-hidden="true">
+      <div class="drawer__head">
+        <h2 class="drawer__title">
+          <svg class="icon" aria-hidden="true"><use href="#icon-panel-right"></use></svg>
+          证据句柄
+        </h2>
+        <button class="btn btn--icon" type="button" id="btn-drawer-close" aria-label="关闭证据抽屉">
+          <svg class="icon" aria-hidden="true"><use href="#icon-x"></use></svg>
+        </button>
+      </div>
+
+      <div class="drawer__body">
+        <div class="drawer__empty" id="drawer-empty">
+          <p>点差异行上的 <code>ccr:</code> 徽章，这里显示原始明细行、行号与命中片段。</p>
+        </div>
+
+        <section class="drawer__block">
+          <h3 class="drawer__block-title">原始明细行</h3>
+          <pre class="drawer__raw" id="drawer-raw">—</pre>
+        </section>
+
+        <section class="drawer__block">
+          <h3 class="drawer__block-title">行号</h3>
+          <p class="drawer__lines" id="drawer-lines">—</p>
+        </section>
+
+        <section class="drawer__block">
+          <h3 class="drawer__block-title">命中片段</h3>
+          <p class="drawer__snippet" id="drawer-snippet">—</p>
+        </section>
+
+        <section class="drawer__block">
+          <h3 class="drawer__block-title">判定依据</h3>
+          <p class="drawer__basis" id="drawer-basis">—</p>
+        </section>
+      </div>
+    </aside>
+  </main>
+
+  <!-- ══════════ 四区：底部提交条（唯一 primary 动作） ══════════ -->
+  <footer class="submitbar" id="submitbar">
+    <div class="submitbar__meta">
+      <span class="submitbar__field">
+        <span class="submitbar__label">幂等键指纹</span>
+        <code class="submitbar__value" id="idem-fingerprint">—</code>
+      </span>
+      <span class="submitbar__field">
+        <span class="submitbar__label">目标系统</span>
+        <span class="submitbar__value" id="submit-target">—</span>
+      </span>
+      <span class="submitbar__field">
+        <span class="submitbar__label">回执号</span>
+        <span class="submitbar__value" id="receipt-no">—</span>
+      </span>
+      <span class="submitbar__field">
+        <span class="submitbar__label">状态</span>
+        <span class="status-lamp" id="status-lamp" data-lamp="idle">
+          <span class="status-lamp__dot" aria-hidden="true"></span>
+          <span id="status-lamp-text">未提交</span>
+        </span>
+      </span>
+    </div>
+    <div class="submitbar__actions">
+      <span class="submitbar__hint" id="submit-hint">—</span>
+      <button class="btn btn--ghost" type="button" id="btn-export">
+        <svg class="icon" aria-hidden="true"><use href="#icon-download"></use></svg>
+        导出审计包
+      </button>
+      <button class="btn btn--primary" type="button" id="btn-submit">
+        <svg class="icon" aria-hidden="true"><use href="#icon-send"></use></svg>
+        提交到成本-预算系统
+      </button>
+    </div>
+  </footer>
+</div>
+
+<!-- ══════════ 七态样张（骨架自检用；不受主屏灰度覆盖影响） ══════════ -->
+<section class="specimen" aria-labelledby="specimen-title">
+  <h2 class="specimen__title" id="specimen-title">七态样张</h2>
+  <p class="specimen__note">
+    本区按 <code>uis/UI_BASELINE.md</code> 核对七态与状态色、图标、文字的对应关系
+    （主屏四区已接真实批次数据，语义色生效；骨架期灰度覆盖类 <code>.app--mono</code> 保留供对照）。
+  </p>
+  <div class="specimen__grid">
+    <div class="specimen__cell">
+      <span class="specimen__label">默认 state-default</span>
+      <button class="btn btn--primary state-default" type="button">提交</button>
+    </div>
+    <div class="specimen__cell">
+      <span class="specimen__label">悬停 state-hover</span>
+      <button class="btn btn--primary state-hover" type="button">提交</button>
+    </div>
+    <div class="specimen__cell">
+      <span class="specimen__label">按下 state-active</span>
+      <button class="btn btn--primary state-active" type="button">提交</button>
+    </div>
+    <div class="specimen__cell">
+      <span class="specimen__label">焦点可见 state-focus-visible</span>
+      <button class="btn btn--primary state-focus-visible" type="button">提交</button>
+    </div>
+    <div class="specimen__cell">
+      <span class="specimen__label">禁用 state-disabled</span>
+      <button class="btn btn--primary state-disabled" type="button" disabled>提交</button>
+    </div>
+    <div class="specimen__cell">
+      <span class="specimen__label">加载 state-loading</span>
+      <button class="btn btn--primary state-loading" type="button">
+        <svg class="icon icon--spin" aria-hidden="true"><use href="#icon-loader-circle"></use></svg>
+        处理中
+      </button>
+    </div>
+    <div class="specimen__cell">
+      <span class="specimen__label">空态 state-empty</span>
+      <div class="state-empty state-empty--compact">
+        <p class="state-empty__title">投递目录里还没有材料</p>
+      </div>
+    </div>
+    <div class="specimen__cell">
+      <span class="specimen__label">错态 state-error</span>
+      <div class="state-error state-error--compact">
+        <p class="state-error__title">明细缺必需列，整批拒收</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 全局提示条（写操作反馈；替代原生 alert） -->
+<div class="toast" id="toast" role="status" aria-live="polite" hidden>
+  <svg class="icon toast__icon" aria-hidden="true" id="toast-icon"><use href="#icon-circle-check"></use></svg>
+  <span class="toast__text" id="toast-text">—</span>
+</div>
+
+<!-- 通用对话框（设置 / 取消确认 / 脏数据预览；替代原生 confirm/prompt） -->
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title" hidden>
+  <div class="modal__backdrop" id="modal-backdrop"></div>
+  <div class="modal__card">
+    <div class="modal__head">
+      <h2 class="modal__title" id="modal-title">—</h2>
+      <button class="btn btn--icon" type="button" id="modal-close" aria-label="关闭对话框">
+        <svg class="icon" aria-hidden="true"><use href="#icon-x"></use></svg>
+      </button>
+    </div>
+    <div class="modal__body" id="modal-body"></div>
+    <div class="modal__foot" id="modal-foot"></div>
+  </div>
+</div>
+
+<script src="mock/batch.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,16 @@
+[package]
+name = "costreview-app"
+description = "成本预算复算系统 · 桌面常驻外壳（Tauri v2 托盘 + 窗口 + 投递监听）"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = ["tray-icon"] }
+serde = { workspace = true }
+serde_json = { workspace = true }
+costreview-core = { path = "../../costreview-core" }

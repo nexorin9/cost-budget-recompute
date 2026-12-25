@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "generated_at": "2026-12-25T05:03:31+08:00",
+  "domain_root": "C:\\Agent-CFRS4\\domain",
+  "rules_total": 10,
+  "rules_with_basis": 9,
+  "passed": 9,
+  "demoted": 0,
+  "inferred_by_design": 1,
+  "pending_confirmation": [
+    {
+      "rule_id": "THRESHOLD",
+      "title": "偏差点名双阈值（差异率绝对值 ≥5% 且绝对差异额 ≥1000 元）",
+      "basis": null,
+      "status": "经验推断（设计内）",
+      "missing": [
+        "无监管依据（产品内控口径，须财务科确认后方可升级为硬规则）"
+      ],
+      "candidates": [],
+      "runtime_effect": "进待确认清单，不参与硬判定（须人工补齐依据并确认时效后方可升级）"
+    }
+  ]
+}

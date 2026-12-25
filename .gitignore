@@ -1,0 +1,35 @@
+# 运行时与构建产物
+target/
+dist/
+build/
+node_modules/
+coverage/
+data/
+logs/
+tmp/
+temp/
+.cache/
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.venv/
+venv/
+
+# 本机配置与密钥（凭据只从环境变量读，不入库）
+.env
+.env.*
+!.env.example
+
+# round 元数据
+score.json
+progress.txt
+
+# 编辑器与系统
+.DS_Store
+.idea/
+.vscode/
+*.swp

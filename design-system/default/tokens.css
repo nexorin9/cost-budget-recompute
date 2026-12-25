@@ -1,0 +1,194 @@
+/* 由 scripts/check_tokens.py --sync 从 ../../tokens.css 生成。
+   权威层是项目根的 tokens.css；要改令牌改那里，再跑一次 --sync。 */
+:root {
+  /* ---------------------------------------------------------------------
+     1. 颜色 · 中性层
+     UI_BASELINE §4：页面背景 #F7F8F8、卡片 #FFFFFF、hairline #E3E7EA、
+     正文不用纯黑、次要文字与占位文字各自一档。
+     --------------------------------------------------------------------- */
+  --color-bg-page: #F7F8F8;        /* 页面底：比纯白柔和，长时间看不刺眼 */
+  --color-bg-card: #FFFFFF;        /* 卡片面：靠 hairline + 轻阴影分层 */
+  --color-bg-subtle: #F1F4F5;      /* 表头、条带、区块底 */
+  --color-bg-inset: #FAFBFB;       /* 抽屉、浮层内的次级面 */
+  --color-border: #E3E7EA;         /* 1px 分隔线 */
+  --color-border-strong: #CFD6DA;  /* 输入框、需强调的边界 */
+  --color-text-primary: #1E293B;   /* 正文与标题 */
+  --color-text-secondary: #5B6670; /* 说明、时间、来源 */
+  --color-text-placeholder: #98A2AC; /* placeholder 与禁用态 */
+  --color-text-inverse: #FFFFFF;   /* 深色底上的文字 */
+  --color-overlay: rgba(16, 24, 40, 0.45); /* 模态遮罩 */
+
+  /* ---------------------------------------------------------------------
+     2. 颜色 · 品牌与语义
+     语义色共五个（差异/超支、成功、待确认、失败、降级），说明性信息由主色承担，
+     不再单设 info，避免第六个语义色（UI_BASELINE §4「不超过 5 个语义色」）。
+     医疗告警语境下红只表示失败与危险，超支走琥珀 accent，不用红色。
+     --------------------------------------------------------------------- */
+  --color-primary: #0E7490;        /* 深青蓝：主按钮、选中态、焦点环 */
+  --color-primary-hover: #0B6079;
+  --color-primary-active: #094E62;
+  --color-primary-soft: #E7F1F4;   /* 选中行底、信息提示底 */
+  --color-on-primary: #FFFFFF;
+  --color-ring: #0E7490;           /* 焦点环：与主色同源，加深一档由组件层处理 */
+
+  --color-accent: #D97706;         /* 差异 / 超支：数值、徽章、标记条；不作 CTA */
+  --color-accent-strong: #A2540A;  /* 差异文字（正文可读，对比度 5.4:1） */
+  --color-accent-soft: #FDF3E3;    /* 超支数值底色 */
+
+  --color-success: #067647;        /* 已提交、复算一致、校验通过 */
+  --color-success-soft: #E7F5EE;
+  --color-warning: #B54708;        /* 待人工确认、临界、部分成功 */
+  --color-warning-soft: #FBF0E4;
+  --color-danger: #B42318;         /* 失败、拒发、整批拒收、可重投 */
+  --color-danger-soft: #FCEDEC;
+  --color-degraded: #5A6478;       /* 降级产物（模型不可达，走确定性模板） */
+  --color-degraded-soft: #EEF1F4;
+
+  /* ---------------------------------------------------------------------
+     3. 字体
+     UI_BASELINE §2：中文落 PingFang SC / HarmonyOS Sans / Source Han Sans /
+     Microsoft YaHei；不引需要联网加载的中文字体（院内网出不去）。
+     --------------------------------------------------------------------- */
+  --font-sans: -apple-system, BlinkMacSystemFont, "PingFang SC",
+    "HarmonyOS Sans SC", "Source Han Sans SC", "Microsoft YaHei", system-ui,
+    sans-serif;
+  --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, "Courier New",
+    monospace;
+
+  /* 字号阶梯：基数 14（界面密度高于内容站），正文不小于 12 */
+  --font-size-2xs: 0.6875rem;  /* 11 辅助标记、单位、轴标签 */
+  --font-size-xs: 0.75rem;     /* 12 表头、辅助说明、标签 */
+  --font-size-sm: 0.8125rem;   /* 13 表格正文、紧凑列表 */
+  --font-size-base: 0.875rem;  /* 14 正文、表单、按钮 */
+  --font-size-lg: 1rem;        /* 16 区块标题、强调正文 */
+  --font-size-xl: 1.25rem;     /* 20 页面内小节标题 */
+  --font-size-2xl: 1.625rem;   /* 26 页面主标题 */
+  --font-size-3xl: 2rem;       /* 32 概览数字 */
+
+  --font-weight-regular: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600; /* 700 以上在中文里会糊 */
+
+  --line-height-tight: 1.25;    /* 标题 */
+  --line-height-normal: 1.5;    /* 正文 */
+  --line-height-table: 1.35;    /* 表格 */
+  --line-height-figure: 1.1;    /* 数字卡片 */
+  --letter-spacing-normal: 0.01em;
+
+  /* 数字列等宽对齐：金额、比率、计数不跳字 */
+  --font-variant-numeric: tabular-nums;
+
+  /* ---------------------------------------------------------------------
+     4. 间距（4 为基数，8 为主格）
+     --------------------------------------------------------------------- */
+  --space-1: 4px;   /* 图标与文字间距 */
+  --space-2: 8px;   /* 相邻控件、紧凑单元格 */
+  --space-3: 12px;  /* 表单行内间距 */
+  --space-4: 16px;  /* 卡片内边距、常规区块间距 */
+  --space-5: 20px;  /* 卡片内边距（宽松）、页面边距 */
+  --space-6: 24px;  /* 区块之间 */
+  --space-8: 32px;  /* 大区块之间 */
+  --space-10: 40px; /* 页面顶部留白 */
+
+  /* ---------------------------------------------------------------------
+     5. 圆角与阴影（阴影分卡片 / 浮层 / 模态三级，禁止超过三级）
+     --------------------------------------------------------------------- */
+  --radius-sm: 4px;   /* 徽章、标签 */
+  --radius-md: 6px;   /* 按钮、输入框 */
+  --radius-lg: 10px;  /* 卡片、抽屉 */
+  --radius-pill: 999px;
+
+  --shadow-1: 0 1px 2px rgba(16, 24, 40, 0.06);  /* 卡片 */
+  --shadow-2: 0 4px 12px rgba(16, 24, 40, 0.1);  /* 浮层：抽屉、tooltip */
+  --shadow-3: 0 12px 32px rgba(16, 24, 40, 0.16); /* 模态 */
+
+  /* ---------------------------------------------------------------------
+     6. 动效（四档时长；本产品只用其中三处，见 docs/DESIGN.md）
+     --------------------------------------------------------------------- */
+  --dur-1: 120ms; /* 按钮、开关、勾选 */
+  --dur-2: 180ms; /* 悬停、展开、tooltip */
+  --dur-3: 240ms; /* 面板、抽屉、弹窗 */
+  --dur-4: 320ms; /* 路由切换、视图过渡 */
+  --ease-enter: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-exit: cubic-bezier(0.4, 0, 1, 1);
+  --ease-move: ease-in-out;
+
+  /* ---------------------------------------------------------------------
+     7. 尺寸（控件三档、表格行高三档、页面骨架）
+     --------------------------------------------------------------------- */
+  --control-height-sm: 32px;
+  --control-height-md: 36px;
+  --control-height-lg: 44px;
+  --row-height: 36px;         /* 标准行高 */
+  --row-height-compact: 32px; /* 紧凑行高 */
+  --row-height-clickable: 44px; /* 可点击行高 */
+  --table-header-height: 40px;
+  --sidebar-width: 240px;
+  --content-max-width: 1280px;
+  --focus-ring-width: 2px;
+  --focus-ring-offset: 2px;
+  --hairline: 1px;
+
+  --z-drawer: 30;
+  --z-modal: 40;
+  --z-toast: 50;
+}
+
+/* ==========================================================================
+   基线样式（跟随令牌，不含业务规则）
+   ========================================================================== */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--color-bg-page);
+  color: var(--color-text-primary);
+  font-family: var(--font-sans);
+  font-size: var(--font-size-base);
+  line-height: var(--line-height-normal);
+  letter-spacing: var(--letter-spacing-normal);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* 数字列等宽：金额、差异率、计数、期间 */
+.num,
+td.num,
+th.num,
+.tnum {
+  font-variant-numeric: var(--font-variant-numeric);
+  text-align: right;
+}
+
+/* 焦点可见：禁止 outline: none 了事（UI_BASELINE §5） */
+:focus-visible {
+  outline: var(--focus-ring-width) solid var(--color-ring);
+  outline-offset: var(--focus-ring-offset);
+}
+
+/* 动效降级：时长归零，只保留透明度变化（UI_BASELINE §6） */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --dur-1: 0ms;
+    --dur-2: 0ms;
+    --dur-3: 0ms;
+    --dur-4: 0ms;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

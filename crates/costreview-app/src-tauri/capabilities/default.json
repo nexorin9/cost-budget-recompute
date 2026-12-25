@@ -1,0 +1,6 @@
+{
+  "identifier": "default",
+  "description": "成本预算复算桌面外壳默认权限",
+  "windows": ["main"],
+  "permissions": ["core:default"]
+}

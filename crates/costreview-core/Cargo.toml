@@ -1,0 +1,34 @@
+[package]
+name = "costreview-core"
+description = "成本预算复算系统 · 机制内核（内容分派 / 原文证据句柄 / 复算等式闸门）"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[lib]
+name = "costreview_core"
+path = "src/lib.rs"
+
+[[bin]]
+name = "costreview-core"
+path = "src/main.rs"
+
+[dependencies]
+blake3.workspace = true
+csv.workspace = true
+encoding_rs.workspace = true
+calamine.workspace = true
+rust_decimal.workspace = true
+clap.workspace = true
+serde.workspace = true
+thiserror.workspace = true
+rayon.workspace = true
+zip.workspace = true
+toml.workspace = true
+serde_json.workspace = true
+reqwest.workspace = true
+rusqlite.workspace = true
+sha2.workspace = true
+hex.workspace = true
+notify.workspace = true

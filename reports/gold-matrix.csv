@@ -1,0 +1,69 @@
+case_id,rule,expected,kernel,correct,disputed,negative_category,basis_file,basis_doc_no,basis_article
+gold-pos-001,R2,NAMED,NAMED,true,false,,domain/corpus/regulation/hosp_fixed_mgmt_no2_医疗机构医疗保障定点管理暂行办法医保局2号令.txt,国家医疗保障局令第2号,第二十一条
+gold-pos-002,R1,NAMED,NAMED,true,false,,domain/corpus/regulation/regulation_735_医疗保障基金使用监督管理条例.txt,国务院令第735号,第十六条
+gold-pos-003,R4,NAMED,NAMED,true,false,,domain/corpus/grouper/case_payment_mgmt_2025_医疗保障按病种付费管理暂行办法.txt,医保发〔2025〕18号,第六条
+gold-pos-004,R3,NAMED,NAMED,true,false,,domain/corpus/regulation/hosp_fixed_mgmt_no2_医疗机构医疗保障定点管理暂行办法医保局2号令.txt,国家医疗保障局令第2号,第十六条
+gold-pos-005,R7,NAMED,NAMED,true,false,,domain/dictionaries/医保结算清单字段规范.md,医保办发〔2021〕34号,§1 数据指标分区·医疗收费信息
+gold-pos-006,R2,NAMED,NAMED,true,false,,domain/corpus/regulation/hosp_fixed_mgmt_no2_医疗机构医疗保障定点管理暂行办法医保局2号令.txt,国家医疗保障局令第2号,第二十一条
+gold-pos-007,R1,NAMED,NAMED,true,false,,domain/corpus/regulation/regulation_735_医疗保障基金使用监督管理条例.txt,国务院令第735号,第十六条
+gold-pos-008,R4,NAMED,NAMED,true,false,,domain/corpus/grouper/case_payment_mgmt_2025_医疗保障按病种付费管理暂行办法.txt,医保发〔2025〕18号,第六条
+gold-pos-009,R8,NAMED,NAMED,true,false,,domain/corpus/regulation/hosp_fixed_mgmt_no2_医疗机构医疗保障定点管理暂行办法医保局2号令.txt,国家医疗保障局令第2号,第二十二条
+gold-pos-010,R2,NAMED,NAMED,true,false,,domain/corpus/regulation/hosp_fixed_mgmt_no2_医疗机构医疗保障定点管理暂行办法医保局2号令.txt,国家医疗保障局令第2号,第二十一条
+gold-pos-011,R7,NAMED,NAMED,true,false,,domain/dictionaries/医保结算清单字段规范.md,医保办发〔2021〕34号,§1 数据指标分区·医疗收费信息
+gold-pos-012,R1,NAMED,NAMED,true,false,,domain/corpus/regulation/regulation_735_医疗保障基金使用监督管理条例.txt,国务院令第735号,第十六条
+gold-pos-013,R3,NAMED,NAMED,true,false,,domain/corpus/regulation/hosp_fixed_mgmt_no2_医疗机构医疗保障定点管理暂行办法医保局2号令.txt,国家医疗保障局令第2号,第十六条
+gold-pos-014,R7,NAMED,NAMED,true,false,,domain/dictionaries/医保结算清单字段规范.md,医保办发〔2021〕34号,§1 数据指标分区·医疗收费信息
+gold-pos-015,R2,NAMED,NAMED,true,false,,domain/corpus/regulation/hosp_fixed_mgmt_no2_医疗机构医疗保障定点管理暂行办法医保局2号令.txt,国家医疗保障局令第2号,第二十一条
+gold-pos-016,R4,NAMED,NAMED,true,false,,domain/corpus/grouper/case_payment_mgmt_2025_医疗保障按病种付费管理暂行办法.txt,医保发〔2025〕18号,第六条
+gold-pos-017,R1,NAMED,NAMED,true,false,,domain/corpus/regulation/regulation_735_医疗保障基金使用监督管理条例.txt,国务院令第735号,第十六条
+gold-pos-018,R3,NAMED,NAMED,true,false,,domain/corpus/regulation/hosp_fixed_mgmt_no2_医疗机构医疗保障定点管理暂行办法医保局2号令.txt,国家医疗保障局令第2号,第十六条
+gold-pos-019,R2,NAMED,NAMED,true,false,,domain/corpus/regulation/hosp_fixed_mgmt_no2_医疗机构医疗保障定点管理暂行办法医保局2号令.txt,国家医疗保障局令第2号,第二十一条
+gold-pos-020,R8,NAMED,NAMED,true,false,,domain/corpus/regulation/hosp_fixed_mgmt_no2_医疗机构医疗保障定点管理暂行办法医保局2号令.txt,国家医疗保障局令第2号,第二十二条
+gold-pos-021,R4,NAMED,NAMED,true,false,,domain/corpus/grouper/case_payment_mgmt_2025_医疗保障按病种付费管理暂行办法.txt,医保发〔2025〕18号,第六条
+gold-pos-022,R7,NAMED,NAMED,true,false,,domain/dictionaries/医保结算清单字段规范.md,医保办发〔2021〕34号,§1 数据指标分区·医疗收费信息
+gold-pos-023,R1,NAMED,NAMED,true,false,,domain/corpus/regulation/regulation_735_医疗保障基金使用监督管理条例.txt,国务院令第735号,第十六条
+gold-pos-024,R2,NAMED,NAMED,true,false,,domain/corpus/regulation/hosp_fixed_mgmt_no2_医疗机构医疗保障定点管理暂行办法医保局2号令.txt,国家医疗保障局令第2号,第二十一条
+gold-pos-025,R3,NAMED,NAMED,true,false,,domain/corpus/regulation/hosp_fixed_mgmt_no2_医疗机构医疗保障定点管理暂行办法医保局2号令.txt,国家医疗保障局令第2号,第十六条
+gold-pos-026,R4,NAMED,NAMED,true,false,,domain/corpus/grouper/case_payment_mgmt_2025_医疗保障按病种付费管理暂行办法.txt,医保发〔2025〕18号,第六条
+gold-pos-027,R1,NAMED,NAMED,true,false,,domain/corpus/regulation/regulation_735_医疗保障基金使用监督管理条例.txt,国务院令第735号,第十六条
+gold-pos-028,R2,NAMED,NAMED,true,false,,domain/corpus/regulation/hosp_fixed_mgmt_no2_医疗机构医疗保障定点管理暂行办法医保局2号令.txt,国家医疗保障局令第2号,第二十一条
+gold-pos-029,R7,NAMED,NAMED,true,false,,domain/dictionaries/医保结算清单字段规范.md,医保办发〔2021〕34号,§1 数据指标分区·医疗收费信息
+gold-pos-030,R1,NAMED,NAMED,true,false,,domain/corpus/regulation/regulation_735_医疗保障基金使用监督管理条例.txt,国务院令第735号,第十六条
+gold-pos-031,R3,NAMED,NAMED,true,false,,domain/corpus/regulation/hosp_fixed_mgmt_no2_医疗机构医疗保障定点管理暂行办法医保局2号令.txt,国家医疗保障局令第2号,第十六条
+gold-pos-032,R4,NAMED,NAMED,true,false,,domain/corpus/grouper/case_payment_mgmt_2025_医疗保障按病种付费管理暂行办法.txt,医保发〔2025〕18号,第六条
+gold-neg-a01,R7b,UNDECIDABLE,UNDECIDABLE,true,false,undecidable_field,domain/dictionaries/医保结算清单字段规范.md,医保办发〔2021〕34号,§3 填报硬规则·3
+gold-neg-a02,R1,UNDECIDABLE,UNDECIDABLE,true,false,undecidable_field,domain/corpus/regulation/regulation_735_医疗保障基金使用监督管理条例.txt,国务院令第735号,第十六条
+gold-neg-a03,R5,UNDECIDABLE,UNDECIDABLE,true,false,undecidable_field,domain/corpus/grouper/case_payment_mgmt_2025_医疗保障按病种付费管理暂行办法.txt,医保发〔2025〕18号,第三十六条
+gold-neg-a04,R7,UNDECIDABLE,UNDECIDABLE,true,false,undecidable_field,domain/dictionaries/医保结算清单字段规范.md,医保办发〔2021〕34号,§1 数据指标分区·医疗收费信息
+gold-neg-a05,R7,UNDECIDABLE,UNDECIDABLE,true,false,undecidable_field,domain/dictionaries/医保结算清单字段规范.md,医保办发〔2021〕34号,§1 数据指标分区·医疗收费信息
+gold-neg-a06,R7,UNDECIDABLE,UNDECIDABLE,true,false,undecidable_field,domain/dictionaries/医保结算清单字段规范.md,医保办发〔2021〕34号,§1 数据指标分区·医疗收费信息
+gold-neg-a07,R2,UNDECIDABLE,UNDECIDABLE,true,false,undecidable_field,domain/corpus/regulation/hosp_fixed_mgmt_no2_医疗机构医疗保障定点管理暂行办法医保局2号令.txt,国家医疗保障局令第2号,第二十一条
+gold-neg-a08,R3,UNDECIDABLE,UNDECIDABLE,true,false,undecidable_field,domain/corpus/regulation/hosp_fixed_mgmt_no2_医疗机构医疗保障定点管理暂行办法医保局2号令.txt,国家医疗保障局令第2号,第十六条
+gold-neg-a09,R4,UNDECIDABLE,UNDECIDABLE,true,true,undecidable_field,domain/corpus/grouper/case_payment_mgmt_2025_医疗保障按病种付费管理暂行办法.txt,医保发〔2025〕18号,第四条
+gold-neg-b01,R5,NOT_NAMED,NOT_NAMED,true,false,false_deviation_intercept,domain/corpus/grouper/case_payment_mgmt_2025_医疗保障按病种付费管理暂行办法.txt,医保发〔2025〕18号,第三十六条
+gold-neg-b02,R1,NOT_NAMED,NOT_NAMED,true,false,false_deviation_intercept,domain/corpus/regulation/regulation_735_医疗保障基金使用监督管理条例.txt,国务院令第735号,第十六条
+gold-neg-b03,R2,NOT_NAMED,NOT_NAMED,true,false,false_deviation_intercept,domain/corpus/regulation/hosp_fixed_mgmt_no2_医疗机构医疗保障定点管理暂行办法医保局2号令.txt,国家医疗保障局令第2号,第二十一条
+gold-neg-b04,R4,UNDECIDABLE,UNDECIDABLE,true,true,false_deviation_intercept,domain/corpus/grouper/case_payment_mgmt_2025_医疗保障按病种付费管理暂行办法.txt,医保发〔2025〕18号,第六条
+gold-neg-b05,R4,UNDECIDABLE,UNDECIDABLE,true,true,false_deviation_intercept,domain/corpus/grouper/case_payment_mgmt_2025_医疗保障按病种付费管理暂行办法.txt,医保发〔2025〕18号,第四条
+gold-neg-b06,R4,UNDECIDABLE,UNDECIDABLE,true,true,false_deviation_intercept,domain/corpus/grouper/case_payment_mgmt_2025_医疗保障按病种付费管理暂行办法.txt,医保发〔2025〕18号,第六条
+gold-neg-b07,R6,UNDECIDABLE,NAMED,false,false,false_deviation_intercept,domain/corpus/grouper/case_payment_mgmt_2025_医疗保障按病种付费管理暂行办法.txt,医保发〔2025〕18号,第二十九条
+gold-neg-b08,R7b,UNDECIDABLE,NAMED,false,false,false_deviation_intercept,domain/dictionaries/医保结算清单字段规范.md,医保办发〔2021〕34号,§3 填报硬规则·1
+gold-neg-b09,R4,UNDECIDABLE,NAMED,false,false,false_deviation_intercept,domain/corpus/grouper/case_payment_mgmt_2025_医疗保障按病种付费管理暂行办法.txt,医保发〔2025〕18号,第二十六条
+gold-neg-c01,R7,UNDECIDABLE,UNDECIDABLE,true,false,semantic_undecidable,domain/dictionaries/医保结算清单字段规范.md,医保办发〔2021〕34号,§1 数据指标分区·医疗收费信息
+gold-neg-c02,R7,UNDECIDABLE,UNDECIDABLE,true,false,semantic_undecidable,domain/dictionaries/医保结算清单字段规范.md,医保办发〔2021〕34号,§1 数据指标分区·医疗收费信息
+gold-neg-c03,R7,UNDECIDABLE,UNDECIDABLE,true,false,semantic_undecidable,domain/dictionaries/医保结算清单字段规范.md,医保办发〔2021〕34号,§1 数据指标分区·医疗收费信息
+gold-neg-c04,R7,UNDECIDABLE,UNDECIDABLE,true,false,semantic_undecidable,domain/dictionaries/医保结算清单字段规范.md,医保办发〔2021〕34号,§1 数据指标分区·医疗收费信息
+gold-neg-c05,R7,UNDECIDABLE,UNDECIDABLE,true,false,semantic_undecidable,domain/dictionaries/医保结算清单字段规范.md,医保办发〔2021〕34号,§1 数据指标分区·医疗收费信息
+gold-neg-c06,R7,UNDECIDABLE,UNDECIDABLE,true,false,semantic_undecidable,domain/dictionaries/医保结算清单字段规范.md,医保办发〔2021〕34号,§1 数据指标分区·医疗收费信息
+gold-neg-c07,R7,UNDECIDABLE,UNDECIDABLE,true,false,semantic_undecidable,domain/dictionaries/医保结算清单字段规范.md,医保办发〔2021〕34号,§1 数据指标分区·医疗收费信息
+gold-neg-c08,R7b,UNDECIDABLE,UNDECIDABLE,true,true,semantic_undecidable,domain/dictionaries/医保结算清单字段规范.md,医保办发〔2021〕34号,§3 填报硬规则·1
+gold-neg-d01,R4,NOT_NAMED,NOT_NAMED,true,false,normal_fluctuation,domain/corpus/grouper/case_payment_mgmt_2025_医疗保障按病种付费管理暂行办法.txt,医保发〔2025〕18号,第四条
+gold-neg-d02,R3,NOT_NAMED,NOT_NAMED,true,false,normal_fluctuation,domain/corpus/regulation/hosp_fixed_mgmt_no2_医疗机构医疗保障定点管理暂行办法医保局2号令.txt,国家医疗保障局令第2号,第十六条
+gold-neg-d03,R4,NOT_NAMED,NOT_NAMED,true,false,normal_fluctuation,domain/corpus/grouper/case_payment_mgmt_2025_医疗保障按病种付费管理暂行办法.txt,医保发〔2025〕18号,第四条
+gold-neg-d04,R6,NOT_NAMED,NOT_NAMED,true,false,normal_fluctuation,domain/corpus/regulation/hosp_fixed_mgmt_no2_医疗机构医疗保障定点管理暂行办法医保局2号令.txt,国家医疗保障局令第2号,第二十九条
+gold-neg-d05,R4,NOT_NAMED,NOT_NAMED,true,true,normal_fluctuation,domain/corpus/grouper/case_payment_mgmt_2025_医疗保障按病种付费管理暂行办法.txt,医保发〔2025〕18号,第四条
+gold-neg-d06,R3,NOT_NAMED,NOT_NAMED,true,false,normal_fluctuation,domain/corpus/regulation/hosp_fixed_mgmt_no2_医疗机构医疗保障定点管理暂行办法医保局2号令.txt,国家医疗保障局令第2号,第十六条
+gold-neg-d07,R4,NOT_NAMED,NOT_NAMED,true,false,normal_fluctuation,domain/corpus/grouper/case_payment_mgmt_2025_医疗保障按病种付费管理暂行办法.txt,医保发〔2025〕18号,第四条
+gold-neg-d08,R6,NOT_NAMED,NOT_NAMED,true,false,normal_fluctuation,domain/corpus/regulation/hosp_fixed_mgmt_no2_医疗机构医疗保障定点管理暂行办法医保局2号令.txt,国家医疗保障局令第2号,第二十九条
+gold-neg-d09,R4,NOT_NAMED,NOT_NAMED,true,false,normal_fluctuation,domain/corpus/grouper/case_payment_mgmt_2025_医疗保障按病种付费管理暂行办法.txt,医保发〔2025〕18号,第四条
+gold-neg-d10,R3,NOT_NAMED,NOT_NAMED,true,false,normal_fluctuation,domain/corpus/regulation/hosp_fixed_mgmt_no2_医疗机构医疗保障定点管理暂行办法医保局2号令.txt,国家医疗保障局令第2号,第十六条

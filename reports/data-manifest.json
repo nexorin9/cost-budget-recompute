@@ -1,0 +1,306 @@
+{
+  "schema_version": 1,
+  "generated_at": "2026-12-25T01:07:24+08:00",
+  "generator": "fetch_data.py",
+  "data_source": "synthetic",
+  "synthetic": true,
+  "seed": 20260301,
+  "scale": 1.0,
+  "fallback_reason": "--no-network 强制离线，未尝试任何 URL",
+  "thresholds": {
+    "detail_rows_min": 100000,
+    "budget_rows_min": 2000,
+    "variance_notes_min": 20
+  },
+  "dataset": {
+    "out_dir": "tests/stress",
+    "detail_file": "cost_detail_stress.csv",
+    "detail_file_gb18030": "cost_detail_stress_gb18030.csv",
+    "detail_rows": 102300,
+    "detail_base_rows": 100000,
+    "detail_encoding_main": "utf-8",
+    "detail_encoding_variant": "gb18030",
+    "budget_file": "budget_stress.xlsx",
+    "budget_file_format": "xlsx",
+    "budget_rows": 2100,
+    "budget_centers": 75,
+    "budget_only_centers": 35,
+    "budget_versions": [
+      "BV-2026-03",
+      "BV-2025-11"
+    ],
+    "budget_missing_element_rows": 123,
+    "variance_notes_dir": "variance_notes",
+    "variance_note_files": 24,
+    "dirty_rows": 300,
+    "dirty_ratio": 0.002933,
+    "dirty_kind_counts": {
+      "amount_na": 50,
+      "amount_empty": 50,
+      "amount_dash": 50,
+      "missing_columns": 50,
+      "split_thousand": 50,
+      "empty_row": 50
+    },
+    "duplicate_rows": 2000,
+    "duplicate_ratio": 0.01955,
+    "reversal_rows": 2946,
+    "thousand_separator_rows": 10118,
+    "empty_item_rows": 988,
+    "alias_item_rows": 2979,
+    "out_of_scope_item_rows": 5086,
+    "missing_cost_element_rows": 8079,
+    "missing_allocation_rule_rows": 9998,
+    "rare_char_department_rows": 5047,
+    "period_format_counts": {
+      "2026-03": 24973,
+      "2026/03": 25043,
+      "202603": 25016,
+      "2026年3月": 24968
+    },
+    "cost_centers_detail": 40
+  },
+  "variance_notes": [
+    {
+      "file": "variance_notes\\variance_note_01.txt",
+      "cost_center": "CC-1001",
+      "paragraphs": 9
+    },
+    {
+      "file": "variance_notes\\variance_note_02.txt",
+      "cost_center": "CC-1002",
+      "paragraphs": 8
+    },
+    {
+      "file": "variance_notes\\variance_note_03.txt",
+      "cost_center": "CC-1003",
+      "paragraphs": 3
+    },
+    {
+      "file": "variance_notes\\variance_note_04.txt",
+      "cost_center": "CC-1004",
+      "paragraphs": 4
+    },
+    {
+      "file": "variance_notes\\variance_note_05.txt",
+      "cost_center": "CC-1005",
+      "paragraphs": 5
+    },
+    {
+      "file": "variance_notes\\variance_note_06.txt",
+      "cost_center": "CC-1006",
+      "paragraphs": 6
+    },
+    {
+      "file": "variance_notes\\variance_note_07.txt",
+      "cost_center": "CC-1007",
+      "paragraphs": 9
+    },
+    {
+      "file": "variance_notes\\variance_note_08.txt",
+      "cost_center": "CC-1008",
+      "paragraphs": 6
+    },
+    {
+      "file": "variance_notes\\variance_note_09.txt",
+      "cost_center": "CC-1009",
+      "paragraphs": 4
+    },
+    {
+      "file": "variance_notes\\variance_note_10.txt",
+      "cost_center": "CC-1010",
+      "paragraphs": 5
+    },
+    {
+      "file": "variance_notes\\variance_note_11.txt",
+      "cost_center": "CC-1011",
+      "paragraphs": 10
+    },
+    {
+      "file": "variance_notes\\variance_note_12.txt",
+      "cost_center": "CC-1012",
+      "paragraphs": 7
+    },
+    {
+      "file": "variance_notes\\variance_note_13.txt",
+      "cost_center": "CC-1013",
+      "paragraphs": 5
+    },
+    {
+      "file": "variance_notes\\variance_note_14.txt",
+      "cost_center": "CC-1014",
+      "paragraphs": 10
+    },
+    {
+      "file": "variance_notes\\variance_note_15.txt",
+      "cost_center": "CC-1015",
+      "paragraphs": 9
+    },
+    {
+      "file": "variance_notes\\variance_note_16.txt",
+      "cost_center": "CC-1016",
+      "paragraphs": 10
+    },
+    {
+      "file": "variance_notes\\variance_note_17.txt",
+      "cost_center": "CC-1017",
+      "paragraphs": 4
+    },
+    {
+      "file": "variance_notes\\variance_note_18.txt",
+      "cost_center": "CC-1018",
+      "paragraphs": 3
+    },
+    {
+      "file": "variance_notes\\variance_note_19.txt",
+      "cost_center": "CC-1019",
+      "paragraphs": 5
+    },
+    {
+      "file": "variance_notes\\variance_note_20.txt",
+      "cost_center": "CC-1020",
+      "paragraphs": 8
+    },
+    {
+      "file": "variance_notes\\variance_note_21.txt",
+      "cost_center": "CC-1021",
+      "paragraphs": 5
+    },
+    {
+      "file": "variance_notes\\variance_note_22.txt",
+      "cost_center": "CC-1022",
+      "paragraphs": 3
+    },
+    {
+      "file": "variance_notes\\variance_note_23.txt",
+      "cost_center": "CC-1023",
+      "paragraphs": 6
+    },
+    {
+      "file": "variance_notes\\variance_note_24.txt",
+      "cost_center": "CC-1024",
+      "paragraphs": 8
+    }
+  ],
+  "files": {
+    "README.md": {
+      "sha256": "70718e55e6bec1bd88e5a1e99e5804648b427e4bc713afa9bfdac1515c8c3d7c",
+      "bytes": 924
+    },
+    "budget_stress.xlsx": {
+      "sha256": "5582cda489ca72b47f5f8e250bbe61116cd4371cac94196e709c92866745f9b5",
+      "bytes": 67619
+    },
+    "cost_detail_stress.csv": {
+      "sha256": "2e21c890156e662185459029a110a4dca5ba4e4a8dc61ed8c06080681f7506a7",
+      "bytes": 6909137
+    },
+    "cost_detail_stress_gb18030.csv": {
+      "sha256": "d19f5b56ce1ea8d713ee03058643d56cd80f1aeda9e744c0d102975adad55f9c",
+      "bytes": 5715921
+    },
+    "variance_notes/variance_note_01.txt": {
+      "sha256": "ad2ccaf04b0a7751574369913a77b105fee627315e4d447438d79a6f2e305f48",
+      "bytes": 2001
+    },
+    "variance_notes/variance_note_02.txt": {
+      "sha256": "acfaa8174895a61a6873515857f155da3357415417f32a74e9e33c56299f55ca",
+      "bytes": 1774
+    },
+    "variance_notes/variance_note_03.txt": {
+      "sha256": "cfcb6fc7959821df929c5bcd349f8179653cca6db02854fb802cde78a185fab3",
+      "bytes": 892
+    },
+    "variance_notes/variance_note_04.txt": {
+      "sha256": "b3eccf3bc557f16eaf065466a627297d1793fb7d8f2e843a84aa72c370b0ae51",
+      "bytes": 1091
+    },
+    "variance_notes/variance_note_05.txt": {
+      "sha256": "e30b403128d6da276cf565f463834e2dc70d934c20a1df3684d9deb9526831b7",
+      "bytes": 1310
+    },
+    "variance_notes/variance_note_06.txt": {
+      "sha256": "0e1de6b903fee0e826e6ffcedfda4e0b60ed5deab5c53236a873be3297857268",
+      "bytes": 1575
+    },
+    "variance_notes/variance_note_07.txt": {
+      "sha256": "b49131cd447f99f185a2979ff8b673b8994f0b402645383e3954f884e8c24938",
+      "bytes": 2093
+    },
+    "variance_notes/variance_note_08.txt": {
+      "sha256": "20ea1d5ce29dc2c238d2bac6f3d96e9633f4e07b8c2b9b1b8fcdb6fb30f651bc",
+      "bytes": 1504
+    },
+    "variance_notes/variance_note_09.txt": {
+      "sha256": "d8f942999b42ee9855bf04f1c742957651e46bda849a0628cd9dc5dec475f5c9",
+      "bytes": 1124
+    },
+    "variance_notes/variance_note_10.txt": {
+      "sha256": "f7693e09205e5e9f2266475bf253e054dfb7b35acfab5b3b639d7e4dbd168de5",
+      "bytes": 1309
+    },
+    "variance_notes/variance_note_11.txt": {
+      "sha256": "ea917cf3fe6c2fc5e26c8a803cff1ceab844a4ffe0bc38eab4365d0fa447d9c5",
+      "bytes": 2208
+    },
+    "variance_notes/variance_note_12.txt": {
+      "sha256": "c1764a4af263ecda7eb89b4d8cf50b6d55c545b05283f9edf0ab9bfb39510dad",
+      "bytes": 1648
+    },
+    "variance_notes/variance_note_13.txt": {
+      "sha256": "a4754cd5c54913eea39dc8336da109fdde95f70b495220dad2e7ed9074cd04cf",
+      "bytes": 1316
+    },
+    "variance_notes/variance_note_14.txt": {
+      "sha256": "0892abcf07637d84c936a6efac9667b958070e714b887c13417e3deba2b0ac62",
+      "bytes": 2277
+    },
+    "variance_notes/variance_note_15.txt": {
+      "sha256": "777a9b66a203af529be5ed261d1447147ce31bb72e921721be8364d7370d0dc1",
+      "bytes": 2104
+    },
+    "variance_notes/variance_note_16.txt": {
+      "sha256": "460826d81b52c8374a5574bcbeb9580e7a74e0e8ae4ffd1d9f081a6f777b65d8",
+      "bytes": 2261
+    },
+    "variance_notes/variance_note_17.txt": {
+      "sha256": "7ad3b8e258ea21580332293c7e7df5b3b8931db24cfb207679864d4058209fb1",
+      "bytes": 1083
+    },
+    "variance_notes/variance_note_18.txt": {
+      "sha256": "d64786dbb056526cbad18dc9be687f1a21321c23b200c5086a7846195d42bfb8",
+      "bytes": 890
+    },
+    "variance_notes/variance_note_19.txt": {
+      "sha256": "bf4bd23dbdc1e2baed9167f6a17b595ee40725854366abc3af5033dd06c2dc81",
+      "bytes": 1287
+    },
+    "variance_notes/variance_note_20.txt": {
+      "sha256": "85f04ec143d69e425e8e73ed5f97446938d1698a9081ceb5bbe40d927916a88e",
+      "bytes": 1731
+    },
+    "variance_notes/variance_note_21.txt": {
+      "sha256": "521e8c6c67d4cf58f1e3ea5ca2735cc7a9e327625a813d05b9ee64ad04381942",
+      "bytes": 1240
+    },
+    "variance_notes/variance_note_22.txt": {
+      "sha256": "a3b5a29577377838e4c639065bd789f553b6fa0be5e1f21ca15343da37c60557",
+      "bytes": 886
+    },
+    "variance_notes/variance_note_23.txt": {
+      "sha256": "125dc524f8b39c779ed33544532a11503f5e6f323528d9d28b1d77f9d3e0779c",
+      "bytes": 1505
+    },
+    "variance_notes/variance_note_24.txt": {
+      "sha256": "63db9b9ee314546805c59b38847d1a22635af465f7212f96e53fb15c2cc6c08f",
+      "bytes": 1889
+    }
+  },
+  "small_samples": {
+    "file": "tests/samples/synth_detail_small.csv",
+    "rows_including_preamble": 37,
+    "data_rows": 34,
+    "sha256": "97df3d5dbef693fb6ff2ea83e4585c3f93d8b15a95505bf712e58d63367f502c",
+    "note": "新增于 tests/samples/，未覆盖既有三个 task 1 夹具"
+  }
+}
